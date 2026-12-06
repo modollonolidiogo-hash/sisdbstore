@@ -1,0 +1,212 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, createFileRoute } from "@tanstack/react-router";
+import { ArrowLeft, Download, History, MessageSquare, Plus, Star } from "lucide-react";
+
+import { AppIcon } from "@/components/store/AppIcon";
+import { NewVersionDialog } from "@/components/store/NewVersionDialog";
+import { EmptyState, PageError, PageNotFound } from "@/components/store/RouteStates";
+import { StarRating } from "@/components/store/StarRating";
+import { Button } from "@/components/ui/button";
+import { useMe } from "@/hooks/use-me";
+import { supabase } from "@/integrations/supabase/client";
+import { appDetailQuery, averageOf, formatDate, initialOf } from "@/lib/store";
+
+export const Route = createFileRoute("/_authenticated/app/$appId")({
+  head: () => ({
+    meta: [
+      { title: "App · Sisdb Store" },
+      { name: "description", content: "Detalhes, fotos, avaliações e versões do app." },
+      { property: "og:title", content: "App · Sisdb Store" },
+      { property: "og:description", content: "Detalhes, fotos, avaliações e versões do app." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(appDetailQuery(params.appId)),
+  component: AppPage,
+  errorComponent: PageError,
+  notFoundComponent: PageNotFound,
+});
+
+function AppPage() {
+  const { appId } = Route.useParams();
+  const me = useMe();
+  const { data } = useSuspenseQuery(appDetailQuery(appId));
+  const { app, versions, reviews, names } = data;
+  if (!app) return <EmptyState message="Este app não existe mais." />;
+
+  const rating = averageOf(reviews);
+  const isOwner = app.created_by === me.id;
+  const developer = (app.created_by && names[app.created_by]) || app.developer || "Desenvolvedor";
+
+  return (
+    <div className="space-y-6">
+      <Link
+        to="/"
+        aria-label="Voltar"
+        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+      >
+        <ArrowLeft className="h-5 w-5" />
+      </Link>
+
+      <section className="flex items-center gap-4">
+        <AppIcon app={app} eager className="h-24 w-24 shrink-0 rounded-3xl" />
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-heading text-2xl font-bold">{app.name}</h1>
+          <p className="truncate text-sm font-medium text-primary">{developer}</p>
+          <p className="mt-1 text-xs text-muted-foreground">Versão {app.version}</p>
+        </div>
+      </section>
+
+      <section className="flex items-stretch divide-x divide-border rounded-2xl border border-border/70">
+        <div className="flex-1 px-2 py-3 text-center">
+          <p className="flex items-center justify-center gap-1 text-sm font-semibold">
+            {rating.count ? rating.avg.toFixed(1) : "—"}
+            <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            {rating.count} {rating.count === 1 ? "avaliação" : "avaliações"}
+          </p>
+        </div>
+        <div className="flex-1 px-2 py-3 text-center">
+          <p className="text-sm font-semibold">{reviews.length}</p>
+          <p className="text-[11px] text-muted-foreground">comentários</p>
+        </div>
+        <div className="min-w-0 flex-1 px-2 py-3 text-center">
+          <p className="truncate text-sm font-semibold">{app.version || "1.0"}</p>
+          <p className="text-[11px] text-muted-foreground">versão</p>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <a
+          href={app.download_url}
+          target="_blank"
+          rel="noreferrer"
+          onClick={() => void supabase.rpc("increment_downloads", { _app_id: app.id })}
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+        >
+          <Download className="h-4 w-4" />
+          Baixar
+        </a>
+        <p className="text-center text-[11px] text-muted-foreground">Download pelo MediaFire</p>
+        {isOwner && (
+          <div className="flex justify-center pt-1">
+            <NewVersionDialog
+              app={app}
+              trigger={
+                <Button variant="outline" size="sm" className="rounded-full">
+                  <Plus className="mr-1 h-4 w-4" />
+                  Nova versão
+                </Button>
+              }
+            />
+          </div>
+        )}
+      </section>
+
+      {app.screenshots.length > 0 && (
+        <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+          {app.screenshots.map((url, index) => (
+            <div
+              key={`${url}-${index}`}
+              className="h-64 w-32 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card sm:w-40"
+            >
+              <img
+                src={url}
+                alt={`Foto ${index + 1} do app`}
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover"
+              />
+            </div>
+          ))}
+        </div>
+      )}
+
+      <section className="space-y-2">
+        <h2 className="font-heading text-base font-semibold">Sobre este app</h2>
+        <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">
+          {app.description || "Sem descrição."}
+        </p>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="font-heading text-base font-semibold">Notas e avaliações</h2>
+          <span className="text-xs text-muted-foreground">
+            {rating.count ? `${rating.avg.toFixed(1)} de 5` : "Sem nota"}
+          </span>
+        </div>
+        {reviews.length === 0 ? (
+          <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
+            <MessageSquare className="h-6 w-6 text-muted-foreground" />
+            <p className="text-sm text-muted-foreground">Nenhum comentário ainda.</p>
+          </div>
+        ) : (
+          <ul className="space-y-3">
+            {reviews.map((review) => {
+              const name =
+                (review.created_by && names[review.created_by]) || review.user_name || "Usuário";
+              return (
+                <li key={review.id} className="rounded-2xl border border-border bg-card p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-heading text-sm font-semibold text-primary">
+                      {initialOf(name)}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{name}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {formatDate(review.created_at)}
+                      </p>
+                    </div>
+                    <StarRating value={review.rating} className="shrink-0" />
+                  </div>
+                  {review.comment && (
+                    <p className="mt-3 text-sm whitespace-pre-line text-muted-foreground">
+                      {review.comment}
+                    </p>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="flex items-center gap-2 font-heading text-lg font-semibold">
+          <History className="h-4 w-4 text-primary" />
+          Versões
+        </h2>
+        {versions.length === 0 ? (
+          <p className="text-sm text-muted-foreground">Nenhuma versão registrada.</p>
+        ) : (
+          <ol className="relative space-y-3 border-l border-border pl-4">
+            {versions.map((version) => (
+              <li key={version.id} className="relative">
+                <span className="absolute top-2 -left-[21px] h-2.5 w-2.5 rounded-full bg-primary shadow-neon" />
+                <div className="rounded-xl border border-border bg-card px-4 py-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="min-w-0 truncate font-heading text-sm font-semibold">
+                      v{version.version}
+                    </span>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {formatDate(version.created_at)}
+                    </span>
+                  </div>
+                  {version.notes && (
+                    <p className="mt-1 text-sm whitespace-pre-line text-muted-foreground">
+                      {version.notes}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    </div>
+  );
+}
