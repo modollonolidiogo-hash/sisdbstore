@@ -1,0 +1,53 @@
+// Pure rules of the store, kept free of I/O so they can be tested.
+
+export const TUTORIAL_SECONDS = 30;
+export const MIN_REASON_LENGTH = 5;
+
+export type PublishForm = {
+  name: string;
+  version: string;
+  download_url: string;
+  description: string;
+};
+
+export function isHttpUrl(value: string): boolean {
+  return /^https?:\/\//i.test(value.trim());
+}
+
+/** Returns the message to show, or null when the app can be published. */
+export function validatePublish(form: PublishForm, hasIcon: boolean): string | null {
+  if (!form.name.trim() || !form.version.trim() || !form.download_url.trim()) {
+    return "Preencha nome, versão e o link do MediaFire.";
+  }
+  if (!isHttpUrl(form.download_url)) return "O link precisa começar com http:// ou https://";
+  if (!hasIcon) return "Escolha uma foto para ser o ícone do app.";
+  return null;
+}
+
+export function validateReason(reason: string): string | null {
+  return reason.trim().length < MIN_REASON_LENGTH ? "Escreva o motivo (pelo menos 5 letras)." : null;
+}
+
+export function validateRating(rating: number): string | null {
+  return Number.isInteger(rating) && rating >= 1 && rating <= 5 ? null : "Escolha de 1 a 5 estrelas.";
+}
+
+export function displayNameOf(input: {
+  displayName?: string | null;
+  email?: string | null;
+}): string {
+  const name = input.displayName?.trim();
+  if (name) return name;
+  const prefix = input.email?.split("@")[0];
+  return prefix || "Usuário";
+}
+
+/** Only the owner removes without a reason; an admin removing someone else's app must give one. */
+export function removalMode(input: {
+  isOwner: boolean;
+  isAdmin: boolean;
+}): "owner" | "admin" | "none" {
+  if (input.isOwner) return "owner";
+  if (input.isAdmin) return "admin";
+  return "none";
+}

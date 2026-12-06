@@ -28,3 +28,13 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate, sign-in at `/auth`); `/` is `_authenticated/index.tsx`, so no `src/routes/index.tsx`. Why: the whole store requires an account.
+- Reads and owner writes go through the browser client under RLS, with query definitions in `src/lib/store.ts`. Why: one place for cache keys.
+- Anything needing admin rights or account deletion goes through `src/lib/moderation.functions.ts` and its `.server.ts` helper. Why: only the server may bypass RLS, after checking the caller.
+- Admin status comes from `user_roles` via `has_role`; admin e-mails are assigned in the `grant_store_admin` database trigger. Why: never trust the client.
+- Images are stored in the private `app-media` bucket under `<user id>/` and saved as long-lived signed links. Why: public buckets are blocked in this workspace.
+- Validation rules shared by UI and server live in `src/lib/store-rules.ts` with tests in `src/test/store-rules.test.ts`.
+- Migration ledger: `.lovable/migrate-external-project/ledger.json`.
