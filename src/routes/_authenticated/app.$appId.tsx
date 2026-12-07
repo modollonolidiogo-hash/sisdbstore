@@ -38,6 +38,7 @@ function AppPage() {
 
   const rating = averageOf(reviews);
   const isOwner = app.created_by === me.id;
+  const ownerId = app.created_by ?? app.legacy_owner_id;
   const developer = (app.created_by && names[app.created_by]) || app.developer || "Desenvolvedor";
 
   return (
@@ -54,10 +55,10 @@ function AppPage() {
         <AppIcon app={app} eager className="h-24 w-24 shrink-0 rounded-3xl" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-heading text-2xl font-bold">{app.name}</h1>
-          {app.created_by ? (
+          {ownerId ? (
             <Link
               to="/perfil/$userId"
-              params={{ userId: app.created_by }}
+              params={{ userId: ownerId }}
               className="block truncate text-sm font-medium text-primary underline-offset-4 hover:underline"
             >
               {developer}
