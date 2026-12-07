@@ -109,29 +109,6 @@ export const appDetailQuery = (appId: string) =>
   queryOptions({
     queryKey: ["apps", "detail", appId],
     queryFn: async () => {
-      // Apps brought over from the original store have no account here, only the old owner's id.
-      if (!UUID.test(userId)) {
-        const [apps, ratings] = await Promise.all([
-          supabase
-            .from("store_apps")
-            .select("*")
-            .eq("legacy_owner_id", userId)
-            .is("created_by", null)
-            .order("created_at", { ascending: false }),
-          fetchRatings(),
-        ]);
-        check(apps.error);
-        const rows = apps.data ?? [];
-        const oldest = rows[rows.length - 1];
-        if (!oldest) return null;
-        return {
-          id: userId,
-          name: rows[0]?.developer.trim() || "Desenvolvedor",
-          createdAt: oldest.created_at,
-          apps: rate(rows, ratings, {}),
-          reviewCount: 0,
-        };
-      }
       const [app, versions, reviews] = await Promise.all([
         supabase.from("store_apps").select("*").eq("id", appId).maybeSingle(),
         supabase
@@ -192,6 +169,29 @@ export const profileQuery = (userId: string) =>
   queryOptions({
     queryKey: ["apps", "profile", userId],
     queryFn: async () => {
+      // Apps brought over from the original store have no account here, only the old owner's id.
+      if (!UUID.test(userId)) {
+        const [apps, ratings] = await Promise.all([
+          supabase
+            .from("store_apps")
+            .select("*")
+            .eq("legacy_owner_id", userId)
+            .is("created_by", null)
+            .order("created_at", { ascending: false }),
+          fetchRatings(),
+        ]);
+        check(apps.error);
+        const rows = apps.data ?? [];
+        const oldest = rows[rows.length - 1];
+        if (!oldest) return null;
+        return {
+          id: userId,
+          name: rows[0]?.developer.trim() || "Desenvolvedor",
+          createdAt: oldest.created_at,
+          apps: rate(rows, ratings, {}),
+          reviewCount: 0,
+        };
+      }
       const [profile, apps, reviews, ratings] = await Promise.all([
         supabase.from("profiles").select("id, display_name, created_at").eq("id", userId).maybeSingle(),
         supabase
