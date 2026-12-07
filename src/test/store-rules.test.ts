@@ -61,3 +61,16 @@ describe("display name", () => {
     expect(displayNameOf({})).toBe("Usuário");
   });
 });
+
+describe("tutorial e perfil", () => {
+  it("o tutorial dura 60 segundos", async () => {
+    const { TUTORIAL_SECONDS } = await import("@/lib/store-rules");
+    expect(TUTORIAL_SECONDS).toBe(60);
+  });
+
+  it("soma os downloads de todos os apps da conta", async () => {
+    const { totalDownloads } = await import("@/lib/store-rules");
+    expect(totalDownloads([{ downloads: 3 }, { downloads: 7 }, { downloads: 0 }])).toBe(10);
+    expect(totalDownloads([])).toBe(0);
+  });
+});

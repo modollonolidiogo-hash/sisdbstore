@@ -94,31 +94,6 @@ function TutorialGate() {
           Clique para começar a contagem. O vídeo continua rodando normalmente.
         </p>
       </div>
-      <video
-        ref={video}
-        src={tutorial.url}
-        controls
-        playsInline
-        preload="metadata"
-        className="aspect-[9/20] max-h-[70vh] w-full rounded-xl border border-border bg-background object-contain"
-      />
-      <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/10 p-3">
-        <p className="flex items-start gap-2 text-sm">
-          <Timer className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-          {started
-            ? `Contagem em andamento: faltam ${left}s.`
-            : "A contagem de 30 segundos só começa quando você clicar no botão abaixo."}
-        </p>
-        <Progress value={((TUTORIAL_SECONDS - left) / TUTORIAL_SECONDS) * 100} />
-      </div>
-      <div className="flex items-start gap-2 rounded-xl border border-border bg-secondary/60 p-3">
-        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-        <p className="text-sm text-muted-foreground">
-          O link de download precisa ser criado no{" "}
-          <span className="font-medium text-foreground">MediaFire</span>. Sem esse link, ninguém
-          consegue baixar o app.
-        </p>
-      </div>
       {error && <p className="text-sm text-destructive">{error}</p>}
       {left === 0 ? (
         <p className="flex items-center gap-2 text-sm text-primary">
@@ -138,6 +113,31 @@ function TutorialGate() {
           {started ? `Aguarde ${left}s` : "Começar a contagem"}
         </Button>
       )}
+      <video
+        ref={video}
+        src={tutorial.url}
+        controls
+        playsInline
+        preload="metadata"
+        className="aspect-[9/20] max-h-[70vh] w-full rounded-xl border border-border bg-background object-contain"
+      />
+      <div className="space-y-2 rounded-xl border border-primary/30 bg-primary/10 p-3">
+        <p className="flex items-start gap-2 text-sm">
+          <Timer className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          {started
+            ? `Contagem em andamento: faltam ${left}s.`
+            : `A contagem de ${TUTORIAL_SECONDS} segundos só começa quando você clicar no botão acima.`}
+        </p>
+        <Progress value={((TUTORIAL_SECONDS - left) / TUTORIAL_SECONDS) * 100} />
+      </div>
+      <div className="flex items-start gap-2 rounded-xl border border-border bg-secondary/60 p-3">
+        <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <p className="text-sm text-muted-foreground">
+          O link de download precisa ser criado no{" "}
+          <span className="font-medium text-foreground">MediaFire</span>. Sem esse link, ninguém
+          consegue baixar o app.
+        </p>
+      </div>
     </div>
   );
 }

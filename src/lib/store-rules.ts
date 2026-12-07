@@ -1,6 +1,6 @@
 // Pure rules of the store, kept free of I/O so they can be tested.
 
-export const TUTORIAL_SECONDS = 30;
+export const TUTORIAL_SECONDS = 60;
 export const MIN_REASON_LENGTH = 5;
 
 export type PublishForm = {
@@ -50,4 +50,9 @@ export function removalMode(input: {
   if (input.isOwner) return "owner";
   if (input.isAdmin) return "admin";
   return "none";
+}
+
+/** Sum of the downloads of every app a person has published. */
+export function totalDownloads(apps: { downloads: number }[]): number {
+  return apps.reduce((sum, app) => sum + Math.max(0, app.downloads), 0);
 }

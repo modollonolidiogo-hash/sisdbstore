@@ -54,7 +54,17 @@ function AppPage() {
         <AppIcon app={app} eager className="h-24 w-24 shrink-0 rounded-3xl" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-heading text-2xl font-bold">{app.name}</h1>
-          <p className="truncate text-sm font-medium text-primary">{developer}</p>
+          {app.created_by ? (
+            <Link
+              to="/perfil/$userId"
+              params={{ userId: app.created_by }}
+              className="block truncate text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {developer}
+            </Link>
+          ) : (
+            <p className="truncate text-sm font-medium text-primary">{developer}</p>
+          )}
           <p className="mt-1 text-xs text-muted-foreground">Versão {app.version}</p>
         </div>
       </section>
