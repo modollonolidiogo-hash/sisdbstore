@@ -16,7 +16,7 @@ import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
 import { appsQuery, initialOf } from "@/lib/store";
 
-const STORE_VERSION = "8.2";
+const STORE_VERSION = "8.6";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({

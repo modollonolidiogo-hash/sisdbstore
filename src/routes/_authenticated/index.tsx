@@ -4,7 +4,9 @@ import { PackageOpen, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppCarousel } from "@/components/store/AppCarousel";
+import { AppChart } from "@/components/store/AppChart";
 import { AppRow } from "@/components/store/AppRow";
+import { FeaturedApp } from "@/components/store/FeaturedApp";
 import { PageError, PageNotFound } from "@/components/store/RouteStates";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
@@ -49,6 +51,8 @@ function Home() {
         .slice(0, 20),
     [apps],
   );
+  // The most downloaded app that has a photo to show; without one, the most downloaded.
+  const featured = mostUsed.find((app) => app.screenshots.length > 0) ?? mostUsed[0];
   const suggestions = useMemo(() => {
     if (sort === "rating") return [...apps].sort((a, b) => b.rating - a.rating);
     if (sort === "az") return [...apps].sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
@@ -57,8 +61,9 @@ function Home() {
 
   return (
     <div className="space-y-4">
+      {featured && <FeaturedApp app={featured} />}
       <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />
-      <AppCarousel title="Mais usados" apps={mostUsed} showDownloads />
+      <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />
 
       <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {SORTS.map((item) => (

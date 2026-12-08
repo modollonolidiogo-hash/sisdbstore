@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useRef } from "react";
 
 import { AppIcon } from "@/components/store/AppIcon";
@@ -47,14 +47,21 @@ export function AppCarousel({ title, apps, showDownloads = false, eager = false 
             key={app.id}
             to="/app/$appId"
             params={{ appId: app.id }}
-            className="w-24 shrink-0 snap-start space-y-1.5 text-center"
+            className="w-24 shrink-0 snap-start space-y-1.5 text-center transition-transform duration-150 active:scale-95"
           >
             <AppIcon app={app} eager={eager} className="mx-auto h-20 w-20" />
             <p className="truncate text-xs font-medium">{app.name}</p>
-            <p className="truncate text-[10px] text-muted-foreground">
-              {showDownloads
-                ? `${app.downloads} ${app.downloads === 1 ? "download" : "downloads"}`
-                : `v${app.version || "1.0"}`}
+            <p className="flex items-center justify-center gap-0.5 truncate text-[10px] text-muted-foreground">
+              {showDownloads ? (
+                `${app.downloads} ${app.downloads === 1 ? "download" : "downloads"}`
+              ) : app.rating ? (
+                <>
+                  {app.rating.toFixed(1)}
+                  <Star className="h-2.5 w-2.5 fill-primary text-primary" />
+                </>
+              ) : (
+                "Novo"
+              )}
             </p>
           </Link>
         ))}

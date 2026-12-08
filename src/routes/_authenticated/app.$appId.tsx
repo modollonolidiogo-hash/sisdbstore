@@ -81,8 +81,13 @@ function AppPage() {
           </p>
         </div>
         <div className="flex-1 px-2 py-3 text-center">
-          <p className="text-sm font-semibold">{reviews.length}</p>
-          <p className="text-[11px] text-muted-foreground">comentários</p>
+          <p className="flex items-center justify-center gap-1 text-sm font-semibold">
+            <Download className="h-3.5 w-3.5 text-primary" />
+            {app.downloads}
+          </p>
+          <p className="text-[11px] text-muted-foreground">
+            {app.downloads === 1 ? "download" : "downloads"}
+          </p>
         </div>
         <div className="min-w-0 flex-1 px-2 py-3 text-center">
           <p className="truncate text-sm font-semibold">{app.version || "1.0"}</p>
@@ -96,7 +101,7 @@ function AppPage() {
           target="_blank"
           rel="noreferrer"
           onClick={() => void supabase.rpc("increment_downloads", { _app_id: app.id })}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
         >
           <Download className="h-4 w-4" />
           Baixar
@@ -150,6 +155,37 @@ function AppPage() {
             {rating.count ? `${rating.avg.toFixed(1)} de 5` : "Sem nota"}
           </span>
         </div>
+        {rating.count > 0 && (
+          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5">
+            <div className="text-center">
+              <p className="font-heading text-5xl leading-none font-bold">
+                {rating.avg.toFixed(1)}
+              </p>
+              <StarRating value={rating.avg} className="mt-2 justify-center" />
+              <p className="mt-1 text-[11px] text-muted-foreground">
+                {rating.count} {rating.count === 1 ? "avaliação" : "avaliações"}
+              </p>
+            </div>
+            <div className="space-y-1.5">
+              {[5, 4, 3, 2, 1].map((stars) => {
+                const share =
+                  reviews.filter((review) => Math.round(review.rating) === stars).length /
+                  reviews.length;
+                return (
+                  <div key={stars} className="flex items-center gap-2">
+                    <span className="w-2 text-[11px] text-muted-foreground">{stars}</span>
+                    <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
+                      <div
+                        className="h-full rounded-full bg-primary"
+                        style={{ width: `${share * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
         {reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
