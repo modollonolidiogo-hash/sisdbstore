@@ -69,19 +69,40 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur sm:hidden">
         <div className="mx-auto flex max-w-3xl">
-          {NAV.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className={cn(
-                "flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-medium transition-colors",
-                isActive(item.to) ? "text-primary" : "text-muted-foreground",
-              )}
-            >
-              <item.icon className="h-5 w-5" />
-              {item.label}
-            </Link>
-          ))}
+          {NAV.map((item) => {
+            const active = isActive(item.to);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "group flex flex-1 flex-col items-center gap-1 pt-3 pb-2.5 text-[11px] font-medium transition-colors duration-200",
+                  active ? "text-primary" : "text-muted-foreground",
+                )}
+              >
+                <span className="relative flex h-8 w-16 items-center justify-center">
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute inset-0 rounded-full bg-primary/20 transition-[transform,opacity] duration-300 ease-out group-active:bg-primary/30",
+                      active
+                        ? "scale-x-100 opacity-100"
+                        : "scale-x-0 opacity-0 group-active:scale-x-75 group-active:opacity-100",
+                    )}
+                  />
+                  <item.icon
+                    className={cn(
+                      "relative h-5 w-5 transition-transform duration-200 group-active:scale-90",
+                      active && "scale-110",
+                    )}
+                    strokeWidth={active ? 2.5 : 2}
+                  />
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>
