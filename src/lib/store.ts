@@ -2,7 +2,7 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
-import { displayNameOf } from "@/lib/store-rules";
+import { displayNameOf, normalizePreferences, type Preferences } from "@/lib/store-rules";
 
 type Tables = Database["public"]["Tables"];
 export type StoreApp = Tables["store_apps"]["Row"];
@@ -17,6 +17,7 @@ export type Me = {
   displayName: string;
   tutorialWatched: boolean;
   isAdmin: boolean;
+  preferences: Preferences;
 };
 
 const MEDIA_BUCKET = "app-media";
@@ -75,7 +76,7 @@ export const meQuery = queryOptions({
     const user = auth.user;
     if (!user) throw new Error("Sessão expirada. Entre novamente.");
     const [profile, admin] = await Promise.all([
-      supabase.from("profiles").select("display_name, tutorial_watched").eq("id", user.id).maybeSingle(),
+      supabase.from("profiles").select("display_name, tutorial_watched, preferences").eq("id", user.id).maybeSingle(),
       supabase.rpc("has_role", { _user_id: user.id, _role: "admin" }),
     ]);
     check(profile.error);
@@ -88,6 +89,7 @@ export const meQuery = queryOptions({
       }),
       tutorialWatched: profile.data?.tutorial_watched ?? false,
       isAdmin: admin.data === true,
+      preferences: normalizePreferences(profile.data?.preferences),
     };
   },
 });

@@ -98,6 +98,7 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          preferences: NonNullable<Json>
           tutorial_watched: boolean
         }
         ComputedFields: never
@@ -105,12 +106,14 @@ export type Database = {
           created_at?: string
           display_name?: string
           id: string
+          preferences?: NonNullable<Json>
           tutorial_watched?: boolean
         }
         Update: {
           created_at?: string
           display_name?: string
           id?: string
+          preferences?: NonNullable<Json>
           tutorial_watched?: boolean
         }
         Relationships: []

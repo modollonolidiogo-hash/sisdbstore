@@ -150,3 +150,42 @@
     display: none;
   }
 }
+
+/*
+ * Personalization chosen in Ajustes. AppShell sets these attributes on <html>; a color swatch
+ * sets data-accent on itself to show its own color.
+ */
+[data-accent="verde"] {
+  --primary: oklch(0.87 0.29 142);
+}
+[data-accent="azul"] {
+  --primary: oklch(0.8 0.16 235);
+}
+[data-accent="roxo"] {
+  --primary: oklch(0.76 0.19 300);
+}
+[data-accent="rosa"] {
+  --primary: oklch(0.78 0.2 350);
+}
+[data-accent="laranja"] {
+  --primary: oklch(0.82 0.18 65);
+}
+[data-accent] {
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --shadow-neon: 0 0 10px color-mix(in oklab, var(--primary) 80%, transparent);
+}
+
+html[data-text-size="grande"] {
+  font-size: 112.5%;
+}
+
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after {
+  transition-duration: 0s !important;
+  animation-duration: 0s !important;
+  scroll-behavior: auto !important;
+}

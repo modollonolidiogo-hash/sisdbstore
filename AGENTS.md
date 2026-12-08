@@ -38,3 +38,4 @@ use the editor.
 - Images are stored in the private `app-media` bucket under `<user id>/` and saved as long-lived signed links. Why: public buckets are blocked in this workspace.
 - Validation rules shared by UI and server live in `src/lib/store-rules.ts` with tests in `src/test/store-rules.test.ts`.
 - Migration ledger: `.lovable/migrate-external-project/ledger.json`.
+- Per-person interface preferences live in `profiles.preferences` (jsonb), are read through `normalizePreferences` in `src/lib/store-rules.ts`, and `AppShell` applies them as `data-*` attributes on `<html>` that `src/styles.css` styles. Why: the look follows the account on every device, and unknown saved values fall back safely.

@@ -56,3 +56,39 @@ export function removalMode(input: {
 export function totalDownloads(apps: { downloads: number }[]): number {
   return apps.reduce((sum, app) => sum + Math.max(0, app.downloads), 0);
 }
+
+export const ACCENTS = [
+  { id: "verde", label: "Verde neon" },
+  { id: "azul", label: "Azul" },
+  { id: "roxo", label: "Roxo" },
+  { id: "rosa", label: "Rosa" },
+  { id: "laranja", label: "Laranja" },
+] as const;
+export const TEXT_SIZES = [
+  { id: "normal", label: "Normal" },
+  { id: "grande", label: "Grande" },
+] as const;
+export type AccentId = (typeof ACCENTS)[number]["id"];
+export type TextSizeId = (typeof TEXT_SIZES)[number]["id"];
+export type Preferences = { accent: AccentId; textSize: TextSizeId; animations: boolean };
+
+/** The look of the store for someone who never opened Ajustes. */
+export const DEFAULT_PREFERENCES: Preferences = {
+  accent: "verde",
+  textSize: "normal",
+  animations: true,
+};
+
+/** Reads saved preferences, falling back to the default for anything missing or unknown. */
+export function normalizePreferences(raw: unknown): Preferences {
+  const saved: Record<string, unknown> =
+    raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
+  const accent = ACCENTS.find((item) => item.id === saved["accent"])?.id;
+  const textSize = TEXT_SIZES.find((item) => item.id === saved["textSize"])?.id;
+  const animations = saved["animations"];
+  return {
+    accent: accent ?? DEFAULT_PREFERENCES.accent,
+    textSize: textSize ?? DEFAULT_PREFERENCES.textSize,
+    animations: typeof animations === "boolean" ? animations : DEFAULT_PREFERENCES.animations,
+  };
+}

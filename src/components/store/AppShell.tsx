@@ -1,6 +1,6 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { LayoutGrid, Search, Upload, User } from "lucide-react";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 
 import logo from "@/assets/sisdb-logo.png.asset.json";
 import { useMe } from "@/hooks/use-me";
@@ -17,7 +17,24 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isActive = (to: string) => (to === "/" ? pathname === "/" : pathname.startsWith(to));
+  const isActive = (to: string) => {
+    if (to === "/") return pathname === "/";
+    // Ajustes is reached only from the "Você" page, so it belongs to that tab.
+    return pathname.startsWith(to) || (to === "/configuracoes" && pathname.startsWith("/ajustes"));
+  };
+
+  const { accent, textSize, animations } = me.preferences;
+  useEffect(() => {
+    const root = document.documentElement;
+    root.setAttribute("data-accent", accent);
+    root.setAttribute("data-text-size", textSize);
+    root.setAttribute("data-animations", animations ? "on" : "off");
+    return () => {
+      root.removeAttribute("data-accent");
+      root.removeAttribute("data-text-size");
+      root.removeAttribute("data-animations");
+    };
+  }, [accent, textSize, animations]);
 
   return (
     <div className="min-h-screen">

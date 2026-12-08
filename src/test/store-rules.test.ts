@@ -74,3 +74,27 @@ describe("tutorial e perfil", () => {
     expect(totalDownloads([])).toBe(0);
   });
 });
+
+describe("personalization in Ajustes", () => {
+  it("starts with the neon green look, normal text and animations on", async () => {
+    const { normalizePreferences } = await import("@/lib/store-rules");
+    expect(normalizePreferences({})).toEqual({
+      accent: "verde",
+      textSize: "normal",
+      animations: true,
+    });
+    expect(normalizePreferences(null).accent).toBe("verde");
+  });
+  it("keeps the choices a person saved", async () => {
+    const { normalizePreferences } = await import("@/lib/store-rules");
+    expect(normalizePreferences({ accent: "azul", textSize: "grande", animations: false })).toEqual(
+      { accent: "azul", textSize: "grande", animations: false },
+    );
+  });
+  it("ignores a color or size the store does not offer", async () => {
+    const { normalizePreferences } = await import("@/lib/store-rules");
+    expect(normalizePreferences({ accent: "amarelo", textSize: "enorme", animations: "sim" })).toEqual(
+      { accent: "verde", textSize: "normal", animations: true },
+    );
+  });
+});
