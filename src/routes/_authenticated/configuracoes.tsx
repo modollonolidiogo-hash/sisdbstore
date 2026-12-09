@@ -22,9 +22,7 @@ import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
 import { appsQuery, initialOf } from "@/lib/store";
-import { totalDownloads } from "@/lib/store-rules";
-
-const STORE_VERSION = "8.6";
+import { STORE_VERSION, totalDownloads } from "@/lib/store-rules";
 
 export const Route = createFileRoute("/_authenticated/configuracoes")({
   head: () => ({
@@ -114,7 +112,7 @@ function SettingsPage() {
           <RowBody
             icon={<Settings2 className="h-5 w-5" />}
             title="Ajustes"
-            hint="Cor da loja, tamanho do texto, animações e nome"
+            hint="Aparência, texto, animações, tela inicial e conta"
           />
         </Link>
         <Link to="/perfil/$userId" params={{ userId: me.id }} className={ROW}>

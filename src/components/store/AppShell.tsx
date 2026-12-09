@@ -23,18 +23,20 @@ export function AppShell({ children }: { children: ReactNode }) {
     return pathname.startsWith(to) || (to === "/configuracoes" && pathname.startsWith("/ajustes"));
   };
 
-  const { accent, textSize, animations } = me.preferences;
+  const { accent, textSize, animations, blackBackground } = me.preferences;
   useEffect(() => {
     const root = document.documentElement;
     root.setAttribute("data-accent", accent);
     root.setAttribute("data-text-size", textSize);
     root.setAttribute("data-animations", animations ? "on" : "off");
+    root.setAttribute("data-background", blackBackground ? "preto" : "padrao");
     return () => {
       root.removeAttribute("data-accent");
       root.removeAttribute("data-text-size");
       root.removeAttribute("data-animations");
+      root.removeAttribute("data-background");
     };
-  }, [accent, textSize, animations]);
+  }, [accent, textSize, animations, blackBackground]);
 
   return (
     <div className="min-h-screen">

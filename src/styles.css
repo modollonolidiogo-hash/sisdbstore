@@ -181,11 +181,31 @@
 html[data-text-size="grande"] {
   font-size: 112.5%;
 }
+html[data-text-size="enorme"] {
+  font-size: 125%;
+}
 
+html[data-background="preto"] {
+  --background: oklch(0 0 0);
+  --card: oklch(0.13 0 0);
+  --popover: oklch(0.1 0 0);
+  --secondary: oklch(0.17 0 0);
+  --muted: oklch(0.13 0 0);
+  --accent: oklch(0.2 0 0);
+  --border: oklch(0.22 0 0);
+  --input: oklch(0.24 0 0);
+  --sidebar: oklch(0 0 0);
+}
+
+/*
+ * Animations off: nothing fades, slides or shrinks. The scale utilities are used only for
+ * press and selection effects, so removing scale also removes the "squeeze" when tapping.
+ */
 html[data-animations="off"] *,
 html[data-animations="off"] *::before,
 html[data-animations="off"] *::after {
-  transition-duration: 0s !important;
-  animation-duration: 0s !important;
+  transition: none !important;
+  animation: none !important;
+  scale: none !important;
   scroll-behavior: auto !important;
 }

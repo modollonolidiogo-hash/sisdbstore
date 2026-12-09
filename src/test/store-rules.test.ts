@@ -76,25 +76,49 @@ describe("tutorial e perfil", () => {
 });
 
 describe("personalization in Ajustes", () => {
-  it("starts with the neon green look, normal text and animations on", async () => {
+  const defaults = {
+    accent: "verde",
+    textSize: "normal",
+    animations: true,
+    blackBackground: false,
+    showFeatured: true,
+  };
+  it("starts with the neon green look, normal text, animations on and the featured card", async () => {
     const { normalizePreferences } = await import("@/lib/store-rules");
-    expect(normalizePreferences({})).toEqual({
-      accent: "verde",
-      textSize: "normal",
-      animations: true,
-    });
-    expect(normalizePreferences(null).accent).toBe("verde");
+    expect(normalizePreferences({})).toEqual(defaults);
+    expect(normalizePreferences(null)).toEqual(defaults);
   });
   it("keeps the choices a person saved", async () => {
     const { normalizePreferences } = await import("@/lib/store-rules");
-    expect(normalizePreferences({ accent: "azul", textSize: "grande", animations: false })).toEqual(
-      { accent: "azul", textSize: "grande", animations: false },
+    const saved = {
+      accent: "azul",
+      textSize: "enorme",
+      animations: false,
+      blackBackground: true,
+      showFeatured: false,
+    };
+    expect(normalizePreferences(saved)).toEqual(saved);
+  });
+  it("keeps choices saved before the newer options existed", async () => {
+    const { normalizePreferences } = await import("@/lib/store-rules");
+    expect(normalizePreferences({ accent: "rosa", textSize: "grande", animations: false })).toEqual(
+      { ...defaults, accent: "rosa", textSize: "grande", animations: false },
     );
   });
-  it("ignores a color or size the store does not offer", async () => {
+  it("ignores a color, size or switch value the store does not offer", async () => {
     const { normalizePreferences } = await import("@/lib/store-rules");
-    expect(normalizePreferences({ accent: "amarelo", textSize: "enorme", animations: "sim" })).toEqual(
-      { accent: "verde", textSize: "normal", animations: true },
-    );
+    expect(
+      normalizePreferences({
+        accent: "amarelo",
+        textSize: "gigante",
+        animations: "sim",
+        blackBackground: 1,
+        showFeatured: "nao",
+      }),
+    ).toEqual(defaults);
+  });
+  it("shows version 8.6 of the store", async () => {
+    const { STORE_VERSION } = await import("@/lib/store-rules");
+    expect(STORE_VERSION).toBe("8.6");
   });
 });

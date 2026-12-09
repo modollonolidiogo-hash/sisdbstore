@@ -61,7 +61,7 @@ function Home() {
 
   return (
     <div className="space-y-4">
-      {featured && <FeaturedApp app={featured} />}
+      {featured && me.preferences.showFeatured && <FeaturedApp app={featured} />}
       <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />
       <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />
 

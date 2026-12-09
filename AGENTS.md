@@ -39,3 +39,4 @@ use the editor.
 - Validation rules shared by UI and server live in `src/lib/store-rules.ts` with tests in `src/test/store-rules.test.ts`.
 - Migration ledger: `.lovable/migrate-external-project/ledger.json`.
 - Per-person interface preferences live in `profiles.preferences` (jsonb), are read through `normalizePreferences` in `src/lib/store-rules.ts`, and `AppShell` applies them as `data-*` attributes on `<html>` that `src/styles.css` styles. Why: the look follows the account on every device, and unknown saved values fall back safely.
+- The Ajustes page is one route; the open section is the optional `secao` search param. Why: the phone's back button returns to the settings menu.

@@ -1,21 +1,53 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Check, Palette, Sparkles, Type, UserRound } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  ChevronRight,
+  Info,
+  LayoutGrid,
+  Palette,
+  RotateCcw,
+  Sparkles,
+  Type,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 
 import { PageError, PageNotFound } from "@/components/store/RouteStates";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
 import { meQuery } from "@/lib/store";
-import { ACCENTS, DEFAULT_PREFERENCES, TEXT_SIZES, type Preferences } from "@/lib/store-rules";
+import {
+  ACCENTS,
+  DEFAULT_PREFERENCES,
+  STORE_VERSION,
+  TEXT_SIZES,
+  type Preferences,
+} from "@/lib/store-rules";
 import { cn } from "@/lib/utils";
 
+const SECTIONS = [
+  { id: "aparencia", title: "Aparência", icon: Palette, group: "Personalização" },
+  { id: "texto", title: "Texto e leitura", icon: Type, group: "Personalização" },
+  { id: "movimento", title: "Animações", icon: Sparkles, group: "Personalização" },
+  { id: "inicio", title: "Tela inicial", icon: LayoutGrid, group: "Personalização" },
+  { id: "conta", title: "Conta", icon: UserRound, group: "Conta e loja" },
+  { id: "sobre", title: "Sobre a loja", icon: Info, group: "Conta e loja" },
+] as const;
+type SectionId = (typeof SECTIONS)[number]["id"];
+const GROUPS = ["Personalização", "Conta e loja"] as const;
+
 export const Route = createFileRoute("/_authenticated/ajustes")({
+  validateSearch: (search: Record<string, unknown>): { secao?: string } => {
+    const value = search["secao"];
+    return typeof value === "string" && value ? { secao: value } : {};
+  },
   head: () => ({
     meta: [
       { title: "Ajustes · Sisdb Store" },
@@ -31,29 +63,54 @@ export const Route = createFileRoute("/_authenticated/ajustes")({
   notFoundComponent: PageNotFound,
 });
 
-function Block(props: { icon: ReactNode; title: string; hint: string; children: ReactNode }) {
+type Change = (patch: Partial<Preferences>) => void;
+
+function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
+      <Icon className="h-5 w-5" />
+    </span>
+  );
+}
+
+function Panel(props: { title?: string; hint?: string; children: ReactNode }) {
   return (
     <section className="card-surface space-y-4 p-5">
-      <div className="flex items-center gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
-          {props.icon}
-        </div>
+      {props.title && (
         <div className="min-w-0">
           <h2 className="font-heading text-base font-semibold">{props.title}</h2>
-          <p className="text-xs text-muted-foreground">{props.hint}</p>
+          {props.hint && <p className="text-xs text-muted-foreground">{props.hint}</p>}
         </div>
-      </div>
+      )}
       {props.children}
     </section>
+  );
+}
+
+function ToggleRow(props: {
+  id: string;
+  title: string;
+  hint: string;
+  checked: boolean;
+  onChange: (checked: boolean) => void;
+}) {
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4">
+      <label htmlFor={props.id} className="min-w-0 cursor-pointer">
+        <span className="block text-sm font-medium">{props.title}</span>
+        <span className="block text-xs text-muted-foreground">{props.hint}</span>
+      </label>
+      <Switch id={props.id} checked={props.checked} onCheckedChange={props.onChange} />
+    </div>
   );
 }
 
 function AdjustPage() {
   const me = useMe();
   const queryClient = useQueryClient();
+  const { secao } = Route.useSearch();
+  const section = SECTIONS.find((item) => item.id === secao);
   const prefs = me.preferences;
-  const [name, setName] = useState(me.displayName);
-  const [savingName, setSavingName] = useState(false);
 
   const save = useMutation({
     mutationFn: async (next: Preferences) => {
@@ -76,43 +133,158 @@ function AdjustPage() {
       toast.error("Não foi possível salvar o ajuste.");
     },
   });
-  const change = (patch: Partial<Preferences>) => save.mutate({ ...prefs, ...patch });
+  const change: Change = (patch) => save.mutate({ ...prefs, ...patch });
 
-  async function saveName(event: FormEvent) {
-    event.preventDefault();
-    setSavingName(true);
-    const { error } = await supabase
-      .from("profiles")
-      .update({ display_name: name.trim() })
-      .eq("id", me.id);
-    setSavingName(false);
-    if (error) {
-      toast.error("Não foi possível salvar o nome.");
-      return;
-    }
-    await queryClient.invalidateQueries({ queryKey: ["me"] });
-    await queryClient.invalidateQueries({ queryKey: ["apps"] });
-    toast.success("Nome atualizado!");
-  }
+  const accentLabel = ACCENTS.find((item) => item.id === prefs.accent)?.label ?? "";
+  const sizeLabel = TEXT_SIZES.find((item) => item.id === prefs.textSize)?.label ?? "";
+  const hints: Record<SectionId, string> = {
+    aparencia: `${accentLabel} · ${prefs.blackBackground ? "fundo preto" : "fundo escuro"}`,
+    texto: `Tamanho ${sizeLabel.toLowerCase()}`,
+    movimento: prefs.animations ? "Ligadas" : "Desligadas",
+    inicio: prefs.showFeatured ? "Com o cartão Em destaque" : "Sem o cartão Em destaque",
+    conta: me.displayName,
+    sobre: `Versão ${STORE_VERSION}`,
+  };
 
   return (
     <div className="space-y-5">
       <div className="flex items-center gap-2">
-        <Link
-          to="/configuracoes"
-          aria-label="Voltar"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-        >
-          <ArrowLeft className="h-5 w-5" />
-        </Link>
-        <h1 className="font-heading text-2xl font-bold">Ajustes</h1>
+        {section ? (
+          <Link
+            to="/ajustes"
+            search={{}}
+            aria-label="Voltar para Ajustes"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        ) : (
+          <Link
+            to="/configuracoes"
+            aria-label="Voltar"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <ArrowLeft className="h-5 w-5" />
+          </Link>
+        )}
+        <div className="min-w-0">
+          {section && <p className="text-xs text-muted-foreground">Ajustes</p>}
+          <h1 className="truncate font-heading text-2xl font-bold">
+            {section ? section.title : "Ajustes"}
+          </h1>
+        </div>
       </div>
 
-      <Block
-        icon={<Palette className="h-5 w-5" />}
-        title="Cor da loja"
-        hint="Muda a cor dos botões e dos destaques."
-      >
+      {!section &&
+        GROUPS.map((group) => (
+          <section key={group} className="space-y-2">
+            <h2 className="px-1 text-xs font-semibold tracking-wide text-primary uppercase">
+              {group}
+            </h2>
+            <div className="divide-y divide-border/60 overflow-hidden rounded-3xl border border-border bg-card">
+              {SECTIONS.filter((item) => item.group === group).map((item) => (
+                <Link
+                  key={item.id}
+                  to="/ajustes"
+                  search={{ secao: item.id }}
+                  className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-secondary/60 active:bg-secondary"
+                >
+                  <IconBadge icon={item.icon} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium">{item.title}</span>
+                    <span className="block truncate text-xs text-muted-foreground">
+                      {hints[item.id]}
+                    </span>
+                  </span>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </Link>
+              ))}
+            </div>
+          </section>
+        ))}
+
+      {section?.id === "aparencia" && <AppearanceSection prefs={prefs} change={change} />}
+      {section?.id === "texto" && <TextSection prefs={prefs} change={change} />}
+      {section?.id === "movimento" && (
+        <Panel>
+          <ToggleRow
+            id="animations"
+            title="Mostrar animações"
+            hint="Os movimentos ao tocar nos botões, trocar de aba e abrir janelas."
+            checked={prefs.animations}
+            onChange={(checked) => {
+              change({ animations: checked });
+              toast.success(checked ? "Animações ligadas" : "Animações desligadas");
+            }}
+          />
+          <div className="rounded-2xl border border-border bg-secondary/50 p-4">
+            <p className="mb-3 text-xs text-muted-foreground">
+              Toque no botão abaixo para testar: com as animações ligadas ele encolhe um pouco, com
+              elas desligadas ele fica parado.
+            </p>
+            <button
+              type="button"
+              className="h-11 w-full rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-transform duration-200 active:scale-90"
+            >
+              Botão de teste
+            </button>
+          </div>
+        </Panel>
+      )}
+      {section?.id === "inicio" && (
+        <Panel>
+          <ToggleRow
+            id="featured"
+            title="Cartão “Em destaque”"
+            hint="O cartão grande com a foto do app mais baixado, no topo da tela inicial."
+            checked={prefs.showFeatured}
+            onChange={(checked) => change({ showFeatured: checked })}
+          />
+        </Panel>
+      )}
+      {section?.id === "conta" && <AccountSection />}
+      {section?.id === "sobre" && (
+        <>
+          <Panel>
+            <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium">Sisdb Store</p>
+                <p className="text-xs text-muted-foreground">
+                  A cada atualização da loja, uma nova versão aparece aqui.
+                </p>
+              </div>
+              <span className="shrink-0 rounded-full border border-primary/40 bg-primary/15 px-3 py-1 font-heading text-sm font-semibold text-primary">
+                v{STORE_VERSION}
+              </span>
+            </div>
+          </Panel>
+          <Panel
+            title="Visual padrão"
+            hint="Volta para o verde neon, fundo escuro, texto normal, animações ligadas e cartão Em destaque."
+          >
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full rounded-full"
+              onClick={() => {
+                save.mutate(DEFAULT_PREFERENCES);
+                toast.success("Visual padrão restaurado");
+              }}
+            >
+              <RotateCcw className="mr-1 h-4 w-4" />
+              Voltar ao visual padrão
+            </Button>
+          </Panel>
+        </>
+      )}
+    </div>
+  );
+}
+
+function AppearanceSection({ prefs, change }: { prefs: Preferences; change: Change }) {
+  return (
+    <>
+      <Panel title="Cor da loja" hint="Muda a cor dos botões e dos destaques.">
         <div role="radiogroup" aria-label="Cor da loja" className="grid grid-cols-5 gap-2">
           {ACCENTS.map((item) => {
             const selected = prefs.accent === item.id;
@@ -146,17 +318,28 @@ function AdjustPage() {
             );
           })}
         </div>
-      </Block>
+      </Panel>
+      <Panel>
+        <ToggleRow
+          id="black"
+          title="Fundo preto"
+          hint="Deixa o fundo da loja totalmente preto em vez de cinza escuro."
+          checked={prefs.blackBackground}
+          onChange={(checked) => change({ blackBackground: checked })}
+        />
+      </Panel>
+    </>
+  );
+}
 
-      <Block
-        icon={<Type className="h-5 w-5" />}
-        title="Tamanho do texto"
-        hint="Deixa as letras maiores para ler melhor."
-      >
+function TextSection({ prefs, change }: { prefs: Preferences; change: Change }) {
+  return (
+    <>
+      <Panel title="Tamanho do texto" hint="Deixa as letras maiores para ler melhor.">
         <div
           role="radiogroup"
           aria-label="Tamanho do texto"
-          className="grid grid-cols-2 gap-1 rounded-full bg-secondary p-1"
+          className="grid grid-cols-3 gap-1 rounded-full bg-secondary p-1"
         >
           {TEXT_SIZES.map((item) => {
             const selected = prefs.textSize === item.id;
@@ -168,7 +351,7 @@ function AdjustPage() {
                 aria-checked={selected}
                 onClick={() => change({ textSize: item.id })}
                 className={cn(
-                  "rounded-full py-2 text-sm font-medium transition-colors",
+                  "min-w-0 truncate rounded-full px-2 py-2 text-sm font-medium transition-colors",
                   selected ? "bg-primary text-primary-foreground" : "text-muted-foreground",
                 )}
               >
@@ -177,30 +360,45 @@ function AdjustPage() {
             );
           })}
         </div>
-      </Block>
-
-      <Block
-        icon={<Sparkles className="h-5 w-5" />}
-        title="Animações"
-        hint="Os movimentos ao tocar nos botões e trocar de aba."
-      >
-        <div className="flex items-center justify-between gap-3">
-          <Label htmlFor="animations" className="text-sm">
-            Mostrar animações
-          </Label>
-          <Switch
-            id="animations"
-            checked={prefs.animations}
-            onCheckedChange={(checked) => change({ animations: checked })}
-          />
+      </Panel>
+      <Panel title="Exemplo" hint="É assim que os textos da loja ficam.">
+        <div className="rounded-2xl border border-border bg-secondary/50 p-4">
+          <p className="font-heading text-base font-semibold">Nome do app</p>
+          <p className="text-sm text-muted-foreground">
+            Este app serve para mostrar como as descrições aparecem na loja.
+          </p>
         </div>
-      </Block>
+      </Panel>
+    </>
+  );
+}
 
-      <Block
-        icon={<UserRound className="h-5 w-5" />}
-        title="Nome de exibição"
-        hint="É o nome que aparece nos seus apps e comentários."
-      >
+function AccountSection() {
+  const me = useMe();
+  const queryClient = useQueryClient();
+  const [name, setName] = useState(me.displayName);
+  const [saving, setSaving] = useState(false);
+
+  async function saveName(event: FormEvent) {
+    event.preventDefault();
+    setSaving(true);
+    const { error } = await supabase
+      .from("profiles")
+      .update({ display_name: name.trim() })
+      .eq("id", me.id);
+    setSaving(false);
+    if (error) {
+      toast.error("Não foi possível salvar o nome.");
+      return;
+    }
+    await queryClient.invalidateQueries({ queryKey: ["me"] });
+    await queryClient.invalidateQueries({ queryKey: ["apps"] });
+    toast.success("Nome atualizado!");
+  }
+
+  return (
+    <>
+      <Panel title="Nome de exibição" hint="É o nome que aparece nos seus apps e comentários.">
         <form onSubmit={saveName} className="flex flex-col gap-2 sm:flex-row">
           <Input
             aria-label="Nome de exibição"
@@ -209,20 +407,28 @@ function AdjustPage() {
             placeholder="Seu nome"
             className="flex-1"
           />
-          <Button type="submit" disabled={savingName} className="rounded-full font-semibold">
-            {savingName ? "Salvando..." : "Salvar nome"}
+          <Button type="submit" disabled={saving} className="rounded-full font-semibold">
+            {saving ? "Salvando..." : "Salvar nome"}
           </Button>
         </form>
-      </Block>
-
-      <Button
-        type="button"
-        variant="outline"
-        className="w-full rounded-full"
-        onClick={() => save.mutate(DEFAULT_PREFERENCES)}
+      </Panel>
+      <Panel title="E-mail da conta" hint="É o e-mail que você usa para entrar.">
+        <p className="truncate rounded-xl bg-secondary px-3 py-2.5 text-sm">{me.email}</p>
+      </Panel>
+      <Link
+        to="/perfil/$userId"
+        params={{ userId: me.id }}
+        className="card-surface grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-3.5 transition-colors hover:bg-secondary/60"
       >
-        Voltar ao visual padrão
-      </Button>
-    </div>
+        <IconBadge icon={UserRound} />
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">Meu perfil público</span>
+          <span className="block truncate text-xs text-muted-foreground">
+            Veja como as outras pessoas veem a sua conta
+          </span>
+        </span>
+        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </Link>
+    </>
   );
 }
