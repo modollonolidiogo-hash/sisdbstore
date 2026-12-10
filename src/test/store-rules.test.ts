@@ -85,8 +85,8 @@ describe("personalization in Ajustes", () => {
   };
   it("starts with the neon green look, normal text, animations on and the featured card", async () => {
     const { normalizePreferences } = await import("@/lib/store-rules");
-    expect(normalizePreferences({})).toEqual(defaults);
-    expect(normalizePreferences(null)).toEqual(defaults);
+    expect(normalizePreferences({})).toMatchObject(defaults);
+    expect(normalizePreferences(null)).toMatchObject(defaults);
   });
   it("keeps the choices a person saved", async () => {
     const { normalizePreferences } = await import("@/lib/store-rules");
@@ -96,26 +96,50 @@ describe("personalization in Ajustes", () => {
       animations: false,
       blackBackground: true,
       showFeatured: false,
+      radius: "retos",
+      buttonShape: "quadrado",
+      borderWidth: "grossa",
     };
-    expect(normalizePreferences(saved)).toEqual(saved);
+    expect(normalizePreferences(saved)).toMatchObject(saved);
   });
   it("keeps choices saved before the newer options existed", async () => {
-    const { normalizePreferences } = await import("@/lib/store-rules");
+    const { normalizePreferences, DEFAULT_PREFERENCES } = await import("@/lib/store-rules");
     expect(normalizePreferences({ accent: "rosa", textSize: "grande", animations: false })).toEqual(
-      { ...defaults, accent: "rosa", textSize: "grande", animations: false },
+      { ...DEFAULT_PREFERENCES, accent: "rosa", textSize: "grande", animations: false },
     );
   });
   it("ignores a color, size or switch value the store does not offer", async () => {
-    const { normalizePreferences } = await import("@/lib/store-rules");
+    const { normalizePreferences, DEFAULT_PREFERENCES } = await import("@/lib/store-rules");
     expect(
       normalizePreferences({
-        accent: "amarelo",
+        accent: "marrom",
         textSize: "gigante",
         animations: "sim",
         blackBackground: 1,
         showFeatured: "nao",
+        radius: 3,
       }),
-    ).toEqual(defaults);
+    ).toEqual(DEFAULT_PREFERENCES);
+  });
+  it("offers at least 45 things to personalize, each one only once", async () => {
+    const { PREFERENCE_OPTIONS } = await import("@/lib/store-rules");
+    const ids = PREFERENCE_OPTIONS.map((option) => option.id);
+    expect(ids.length).toBeGreaterThanOrEqual(45);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+  it("lets people change borders, sizes and buttons", async () => {
+    const { PREFERENCE_OPTIONS } = await import("@/lib/store-rules");
+    const ids: string[] = PREFERENCE_OPTIONS.map((option) => option.id);
+    for (const id of ["borderWidth", "radius", "buttonShape", "buttonSize", "iconSize", "textSize"]) {
+      expect(ids).toContain(id);
+    }
+  });
+  it("names the attribute of each preference", async () => {
+    const { preferenceAttribute, preferenceAttributeValue } = await import("@/lib/store-rules");
+    expect(preferenceAttribute("textSize")).toBe("data-text-size");
+    expect(preferenceAttribute("accent")).toBe("data-accent");
+    expect(preferenceAttributeValue(false)).toBe("off");
+    expect(preferenceAttributeValue("azul")).toBe("azul");
   });
   it("shows version 8.6 of the store", async () => {
     const { STORE_VERSION } = await import("@/lib/store-rules");
