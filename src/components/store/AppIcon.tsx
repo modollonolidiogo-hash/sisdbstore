@@ -11,7 +11,7 @@ export function AppIcon({ app, className, rounded = "rounded-2xl", eager = false
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center overflow-hidden border border-border bg-secondary",
+        "app-icon relative flex items-center justify-center overflow-hidden border border-border bg-secondary",
         rounded,
         className,
       )}

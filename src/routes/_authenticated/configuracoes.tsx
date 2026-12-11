@@ -85,7 +85,7 @@ function SettingsPage() {
 
       <section className="overflow-hidden rounded-3xl border border-border bg-card">
         <div className="bg-linear-to-br from-primary/25 via-primary/5 to-transparent px-5 pt-7 pb-5 text-center">
-          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full border-2 border-primary/60 bg-background font-heading text-3xl font-bold text-primary shadow-neon">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center avatar rounded-full border-2 border-primary/60 bg-background font-heading text-3xl font-bold text-primary shadow-neon">
             {initialOf(me.displayName)}
           </div>
           <p className="mt-3 truncate font-heading text-xl font-bold">{me.displayName}</p>
@@ -112,7 +112,7 @@ function SettingsPage() {
           <RowBody
             icon={<Settings2 className="h-5 w-5" />}
             title="Ajustes"
-            hint="Aparência, texto, animações, tela inicial e conta"
+            hint="Cores, formas, botões, texto, barras e muito mais"
           />
         </Link>
         <Link to="/perfil/$userId" params={{ userId: me.id }} className={ROW}>

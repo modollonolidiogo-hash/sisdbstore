@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
 import { appDetailQuery, averageOf, formatDate, initialOf } from "@/lib/store";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/app/$appId")({
   head: () => ({
@@ -36,6 +37,10 @@ function AppPage() {
   const { app, versions, reviews, names } = data;
   if (!app) return <EmptyState message="Este app não existe mais." />;
 
+  const prefs = me.preferences;
+  const photoSize = { pequenas: "h-48 w-24 sm:w-28", normais: "h-64 w-32 sm:w-40", grandes: "h-96 w-48 sm:w-56" }[
+    prefs.screenshotSize
+  ];
   const rating = averageOf(reviews);
   const isOwner = app.created_by === me.id;
   const ownerId = app.created_by ?? app.legacy_owner_id;
@@ -70,11 +75,16 @@ function AppPage() {
         </div>
       </section>
 
-      <section className="flex items-stretch divide-x divide-border rounded-2xl border border-border/70">
+      <section
+        className={cn(
+          "items-stretch divide-x divide-border rounded-2xl border border-border/70",
+          prefs.showStats ? "flex" : "hidden",
+        )}
+      >
         <div className="flex-1 px-2 py-3 text-center">
           <p className="flex items-center justify-center gap-1 text-sm font-semibold">
             {rating.count ? rating.avg.toFixed(1) : "—"}
-            <Star className="h-3.5 w-3.5 fill-primary text-primary" />
+            <Star className="h-3.5 w-3.5 star-fill" />
           </p>
           <p className="text-[11px] text-muted-foreground">
             {rating.count} {rating.count === 1 ? "avaliação" : "avaliações"}
@@ -101,7 +111,7 @@ function AppPage() {
           target="_blank"
           rel="noreferrer"
           onClick={() => void supabase.rpc("increment_downloads", { _app_id: app.id })}
-          className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
+          className="download-button flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
         >
           <Download className="h-4 w-4" />
           Baixar
@@ -122,12 +132,15 @@ function AppPage() {
         )}
       </section>
 
-      {app.screenshots.length > 0 && (
+      {prefs.showScreenshots && app.screenshots.length > 0 && (
         <div className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
           {app.screenshots.map((url, index) => (
             <div
               key={`${url}-${index}`}
-              className="h-64 w-32 shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card sm:w-40"
+              className={cn(
+                "shrink-0 snap-start overflow-hidden rounded-xl border border-border bg-card",
+                photoSize,
+              )}
             >
               <img
                 src={url}
@@ -155,7 +168,7 @@ function AppPage() {
             {rating.count ? `${rating.avg.toFixed(1)} de 5` : "Sem nota"}
           </span>
         </div>
-        {rating.count > 0 && (
+        {prefs.showRatingSummary && rating.count > 0 && (
           <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-5">
             <div className="text-center">
               <p className="font-heading text-5xl leading-none font-bold">
@@ -186,7 +199,7 @@ function AppPage() {
             </div>
           </div>
         )}
-        {reviews.length === 0 ? (
+        {!prefs.showComments ? null : reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
             <p className="text-sm text-muted-foreground">Nenhum comentário ainda.</p>
@@ -199,7 +212,7 @@ function AppPage() {
               return (
                 <li key={review.id} className="rounded-2xl border border-border bg-card p-4">
                   <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-heading text-sm font-semibold text-primary">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center avatar rounded-full border border-primary/30 bg-primary/10 font-heading text-sm font-semibold text-primary">
                       {initialOf(name)}
                     </div>
                     <div className="min-w-0 flex-1">
@@ -222,7 +235,7 @@ function AppPage() {
         )}
       </section>
 
-      <section className="space-y-3">
+      <section className={cn("space-y-3", !prefs.showVersionHistory && "hidden")}>
         <h2 className="flex items-center gap-2 font-heading text-lg font-semibold">
           <History className="h-4 w-4 text-primary" />
           Versões

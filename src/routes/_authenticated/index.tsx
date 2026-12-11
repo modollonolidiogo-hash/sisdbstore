@@ -40,7 +40,8 @@ export const Route = createFileRoute("/_authenticated/")({
 function Home() {
   const me = useMe();
   const { data: apps } = useSuspenseQuery(appsQuery);
-  const [sort, setSort] = useState<SortId>("random");
+  const prefs = me.preferences;
+  const [sort, setSort] = useState<SortId>(prefs.defaultSort);
 
   // One shuffle per visit, so the list does not jump while the person reads it.
   const order = useMemo(() => new Map(apps.map((app) => [app.id, Math.random()])), [apps]);
@@ -61,11 +62,16 @@ function Home() {
 
   return (
     <div className="space-y-4">
-      {featured && me.preferences.showFeatured && <FeaturedApp app={featured} />}
-      <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />
-      <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />
+      {featured && prefs.showFeatured && <FeaturedApp app={featured} />}
+      {prefs.showNewApps && <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />}
+      {prefs.showMostUsed && <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />}
 
-      <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
+      <div
+        className={cn(
+          "no-scrollbar -mx-4 gap-2 overflow-x-auto px-4 pb-1",
+          prefs.showSortChips ? "flex" : "hidden",
+        )}
+      >
         {SORTS.map((item) => (
           <button
             key={item.id}
@@ -86,9 +92,11 @@ function Home() {
       <section className="space-y-1">
         <div className="flex items-baseline justify-between gap-3">
           <h1 className="font-heading text-lg font-semibold">Sugestões para você</h1>
-          <span className="shrink-0 text-xs text-muted-foreground">
-            {suggestions.length} {suggestions.length === 1 ? "app" : "apps"}
-          </span>
+          {prefs.showAppCount && (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {suggestions.length} {suggestions.length === 1 ? "app" : "apps"}
+            </span>
+          )}
         </div>
         {suggestions.length === 0 ? (
           <div className="flex flex-col items-center justify-center gap-3 rounded-3xl border border-dashed border-border py-16 text-center">
@@ -102,7 +110,7 @@ function Home() {
             </Button>
           </div>
         ) : (
-          <div className="divide-y divide-border/60">
+          <div className={cn(prefs.showDividers && "divide-y divide-border/60")}>
             {suggestions.map((app) => (
               <AppRow key={app.id} app={app} viewer={me} />
             ))}

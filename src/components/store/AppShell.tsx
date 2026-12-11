@@ -5,6 +5,11 @@ import { useEffect, type ReactNode } from "react";
 import logo from "@/assets/sisdb-logo.png.asset.json";
 import { useMe } from "@/hooks/use-me";
 import { initialOf } from "@/lib/store";
+import {
+  PREFERENCE_OPTIONS,
+  preferenceAttribute,
+  preferenceAttributeValue,
+} from "@/lib/store-rules";
 import { cn } from "@/lib/utils";
 
 const NAV = [
@@ -17,38 +22,49 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const href = useRouterState({ select: (state) => state.location.href });
   const isActive = (to: string) => {
     if (to === "/") return pathname === "/";
     // Ajustes is reached only from the "Você" page, so it belongs to that tab.
     return pathname.startsWith(to) || (to === "/configuracoes" && pathname.startsWith("/ajustes"));
   };
 
-  const { accent, textSize, animations, blackBackground } = me.preferences;
+  const prefs = me.preferences;
+  // One data-* attribute per preference; src/styles.css turns them into the look.
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute("data-accent", accent);
-    root.setAttribute("data-text-size", textSize);
-    root.setAttribute("data-animations", animations ? "on" : "off");
-    root.setAttribute("data-background", blackBackground ? "preto" : "padrao");
+    for (const option of PREFERENCE_OPTIONS) {
+      root.setAttribute(preferenceAttribute(option.id), preferenceAttributeValue(prefs[option.id]));
+    }
     return () => {
-      root.removeAttribute("data-accent");
-      root.removeAttribute("data-text-size");
-      root.removeAttribute("data-animations");
-      root.removeAttribute("data-background");
+      for (const option of PREFERENCE_OPTIONS) root.removeAttribute(preferenceAttribute(option.id));
     };
-  }, [accent, textSize, animations, blackBackground]);
+  }, [prefs]);
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-40 border-b border-border/60 bg-background/95 backdrop-blur">
+      <header
+        className={cn(
+          "top-bar z-40 border-b border-border/60 bg-background/95 backdrop-blur",
+          prefs.headerSticky && "sticky top-0",
+        )}
+      >
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2">
-            <img src={logo.url} alt="Sisdb Store" width={32} height={32} className="h-8 w-8 rounded-lg" />
-            <span className="hidden font-heading text-base font-bold sm:inline">
-              Sisdb <span className="text-primary">Store</span>
-            </span>
-          </Link>
-          {pathname !== "/pesquisa" && (
+          {prefs.headerLogo && (
+            <Link to="/" className="flex shrink-0 items-center gap-2">
+              <img
+                src={logo.url}
+                alt="Sisdb Store"
+                width={32}
+                height={32}
+                className="h-8 w-8 rounded-lg"
+              />
+              <span className="hidden font-heading text-base font-bold sm:inline">
+                Sisdb <span className="text-primary">Store</span>
+              </span>
+            </Link>
+          )}
+          {prefs.headerSearch && pathname !== "/pesquisa" && (
             <Link
               to="/pesquisa"
               className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-secondary px-4 text-sm text-muted-foreground transition-colors hover:bg-accent"
@@ -74,19 +90,26 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          <Link
-            to="/configuracoes"
-            aria-label="Seu perfil"
-            className="ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary sm:ml-0"
-          >
-            {initialOf(me.displayName)}
-          </Link>
+          {prefs.headerAvatar && (
+            <Link
+              to="/configuracoes"
+              aria-label="Seu perfil"
+              className="avatar ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary sm:ml-0"
+            >
+              {initialOf(me.displayName)}
+            </Link>
+          )}
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 sm:pb-10">{children}</main>
+      <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 sm:pb-10">
+        {/* A new key replays the entrance movement chosen in Ajustes on each new screen. */}
+        <div key={prefs.pageTransition === "nenhuma" ? "static" : href} className="page-enter">
+          {children}
+        </div>
+      </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur sm:hidden">
+      <nav className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur sm:hidden">
         <div className="mx-auto flex max-w-3xl">
           {NAV.map((item) => {
             const active = isActive(item.to);
@@ -96,7 +119,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 to={item.to}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "group flex flex-1 flex-col items-center gap-1 pt-3 pb-2.5 text-[11px] font-medium transition-colors duration-200",
+                  "nav-item group flex flex-1 flex-col items-center gap-1 pt-3 pb-2.5 text-[11px] font-medium transition-colors duration-200",
                   active ? "text-primary" : "text-muted-foreground",
                 )}
               >
@@ -104,7 +127,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <span
                     aria-hidden
                     className={cn(
-                      "absolute inset-0 rounded-full bg-primary/20 transition-[transform,opacity] duration-300 ease-out group-active:bg-primary/30",
+                      "nav-pill absolute inset-0 rounded-full bg-primary/20 transition-[transform,opacity] duration-300 ease-out group-active:bg-primary/30",
                       active
                         ? "scale-x-100 opacity-100"
                         : "scale-x-0 opacity-0 group-active:scale-x-75 group-active:opacity-100",
@@ -118,7 +141,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     strokeWidth={active ? 2.5 : 2}
                   />
                 </span>
-                {item.label}
+                <span className="nav-label">{item.label}</span>
               </Link>
             );
           })}

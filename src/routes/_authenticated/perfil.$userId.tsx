@@ -47,7 +47,7 @@ function ProfilePage() {
       </Link>
 
       <section className="flex items-center gap-4">
-        <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-primary/10 font-heading text-3xl font-bold text-primary">
+        <div className="flex h-20 w-20 shrink-0 items-center justify-center avatar rounded-full border border-primary/30 bg-primary/10 font-heading text-3xl font-bold text-primary">
           {initialOf(profile.name)}
         </div>
         <div className="min-w-0 flex-1">

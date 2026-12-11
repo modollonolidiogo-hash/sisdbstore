@@ -19,7 +19,7 @@ export function StarRating({ value = 0, size = "sm", className }: Props) {
           aria-hidden="true"
           className={cn(
             starSize,
-            star <= rounded ? "fill-primary text-primary" : "text-muted-foreground/40",
+            star <= rounded ? "star-fill" : "text-muted-foreground/40",
           )}
         />
       ))}

@@ -2,11 +2,13 @@ import { Link } from "@tanstack/react-router";
 import { Star } from "lucide-react";
 
 import { AppIcon } from "@/components/store/AppIcon";
+import { useMe } from "@/hooks/use-me";
 import type { RatedApp } from "@/lib/store";
 
 /** Play Store style highlight card: a wide photo of the app with its name over it. */
 export function FeaturedApp({ app }: { app: RatedApp }) {
   const cover = app.screenshots[0];
+  const { showDeveloper, showRatings, showDownloads } = useMe().preferences;
   return (
     <Link
       to="/app/$appId"
@@ -33,18 +35,20 @@ export function FeaturedApp({ app }: { app: RatedApp }) {
         <AppIcon app={app} eager className="h-14 w-14 shrink-0" />
         <div className="min-w-0">
           <p className="truncate font-heading text-base font-bold">{app.name}</p>
-          <p className="truncate text-xs text-muted-foreground">
-            {app.developer || "Desenvolvedor"}
-          </p>
+          {showDeveloper && (
+            <p className="truncate text-xs text-muted-foreground">
+              {app.developer || "Desenvolvedor"}
+            </p>
+          )}
           <p className="mt-0.5 flex items-center gap-1 text-[11px] text-muted-foreground">
-            {app.rating ? (
+            {showRatings && app.rating ? (
               <>
                 {app.rating.toFixed(1)}
-                <Star className="h-3 w-3 fill-primary text-primary" />
-                <span>·</span>
+                <Star className="h-3 w-3 star-fill" />
+                {showDownloads && <span>·</span>}
               </>
             ) : null}
-            {app.downloads} {app.downloads === 1 ? "download" : "downloads"}
+            {showDownloads && `${app.downloads} ${app.downloads === 1 ? "download" : "downloads"}`}
           </p>
         </div>
         <span className="shrink-0 rounded-full border border-primary/40 bg-primary/15 px-4 py-1.5 text-xs font-semibold text-primary">

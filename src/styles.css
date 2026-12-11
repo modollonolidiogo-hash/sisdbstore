@@ -30,13 +30,14 @@
  */
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  /* Multiples of --radius, so the "Cantos" preference reaches every rounded corner. */
+  --radius-sm: calc(var(--radius) * 0.72);
+  --radius-md: calc(var(--radius) * 0.86);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
-  --radius-4xl: calc(var(--radius) + 16px);
+  --radius-xl: calc(var(--radius) * 1.28);
+  --radius-2xl: calc(var(--radius) * 1.56);
+  --radius-3xl: calc(var(--radius) * 1.83);
+  --radius-4xl: calc(var(--radius) * 2.11);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -74,13 +75,16 @@
   --color-google-border: var(--google-border);
   --color-google-foreground: var(--google-foreground);
   --shadow-neon: var(--shadow-neon);
-  --font-heading: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--app-heading-font);
+  --font-sans: var(--app-font);
 }
 
 .dark,
 :root {
   color-scheme: dark;
+  --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --app-heading-font: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --star: var(--primary);
   --radius: 0.9rem;
   --background: oklch(0.18 0 0);
   --foreground: oklch(0.94 0 0);
@@ -129,7 +133,7 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
-    font-family: var(--font-sans);
+    font-family: var(--app-font);
   }
 }
 
@@ -144,6 +148,11 @@
   background-color: var(--color-card);
 }
 
+@utility star-fill {
+  fill: var(--star);
+  color: var(--star);
+}
+
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar {
@@ -152,24 +161,20 @@
 }
 
 /*
- * Personalization chosen in Ajustes. AppShell sets these attributes on <html>; a color swatch
- * sets data-accent on itself to show its own color.
+ * Personalization chosen in Ajustes. AppShell writes one data-* attribute on <html> per entry of
+ * PREFERENCE_OPTIONS (src/lib/store-rules.ts); a color swatch sets data-accent on itself to show
+ * its own color. These rules are unlayered on purpose, so they win over Tailwind utilities.
  */
-[data-accent="verde"] {
-  --primary: oklch(0.87 0.29 142);
-}
-[data-accent="azul"] {
-  --primary: oklch(0.8 0.16 235);
-}
-[data-accent="roxo"] {
-  --primary: oklch(0.76 0.19 300);
-}
-[data-accent="rosa"] {
-  --primary: oklch(0.78 0.2 350);
-}
-[data-accent="laranja"] {
-  --primary: oklch(0.82 0.18 65);
-}
+
+/* ---- Cores e fundo ---- */
+[data-accent="verde"] { --primary: oklch(0.87 0.29 142); }
+[data-accent="azul"] { --primary: oklch(0.8 0.16 235); }
+[data-accent="roxo"] { --primary: oklch(0.76 0.19 300); }
+[data-accent="rosa"] { --primary: oklch(0.78 0.2 350); }
+[data-accent="laranja"] { --primary: oklch(0.82 0.18 65); }
+[data-accent="vermelho"] { --primary: oklch(0.7 0.22 25); }
+[data-accent="amarelo"] { --primary: oklch(0.9 0.18 100); }
+[data-accent="ciano"] { --primary: oklch(0.87 0.14 195); }
 [data-accent] {
   --ring: var(--primary);
   --chart-1: var(--primary);
@@ -178,14 +183,7 @@
   --shadow-neon: 0 0 10px color-mix(in oklab, var(--primary) 80%, transparent);
 }
 
-html[data-text-size="grande"] {
-  font-size: 112.5%;
-}
-html[data-text-size="enorme"] {
-  font-size: 125%;
-}
-
-html[data-background="preto"] {
+html[data-black-background="on"] {
   --background: oklch(0 0 0);
   --card: oklch(0.13 0 0);
   --popover: oklch(0.1 0 0);
@@ -196,6 +194,130 @@ html[data-background="preto"] {
   --input: oklch(0.24 0 0);
   --sidebar: oklch(0 0 0);
 }
+html[data-tinted-background="on"] {
+  --background: color-mix(in oklab, var(--primary) 8%, oklch(0.18 0 0));
+  --card: color-mix(in oklab, var(--primary) 10%, oklch(0.225 0 0));
+  --secondary: color-mix(in oklab, var(--primary) 10%, oklch(0.235 0 0));
+}
+html[data-tinted-background="on"][data-black-background="on"] {
+  --background: color-mix(in oklab, var(--primary) 6%, oklch(0 0 0));
+  --card: color-mix(in oklab, var(--primary) 9%, oklch(0.13 0 0));
+  --secondary: color-mix(in oklab, var(--primary) 9%, oklch(0.17 0 0));
+}
+html[data-neon-glow="off"] {
+  --shadow-neon: 0 0 0 transparent;
+}
+html[data-neon-glow="off"] .neon-text {
+  text-shadow: none;
+}
+html[data-high-contrast="on"] {
+  --foreground: oklch(1 0 0);
+  --card-foreground: oklch(1 0 0);
+  --muted-foreground: oklch(0.88 0 0);
+  --border: oklch(0.55 0 0);
+  --input: oklch(0.6 0 0);
+}
+html[data-star-color="amarelo"] {
+  --star: oklch(0.86 0.17 90);
+}
+html[data-card-style="contorno"] :is(.bg-card, .card-surface) {
+  background-color: transparent;
+}
+html[data-card-style="elevado"] :is(.bg-card, .card-surface) {
+  box-shadow: 0 10px 28px oklch(0 0 0 / 0.5);
+}
+
+/* ---- Formas, bordas e tamanhos ---- */
+html[data-radius="retos"] { --radius: 0rem; }
+html[data-radius="leve"] { --radius: 0.4rem; }
+html[data-radius="redondo"] { --radius: 1.4rem; }
+
+html[data-colored-borders="on"] {
+  --border: color-mix(in oklab, var(--primary) 50%, transparent);
+}
+html[data-border-width="nenhuma"] {
+  --border: transparent;
+}
+html[data-border-width="grossa"] :is(.border, .card-surface) { border-width: 2px; }
+html[data-border-width="grossa"] .border-t { border-top-width: 2px; }
+html[data-border-width="grossa"] .border-b { border-bottom-width: 2px; }
+html[data-border-width="grossa"] .border-l { border-left-width: 2px; }
+
+html[data-icon-shape="circulo"] .app-icon { border-radius: 9999px; }
+html[data-icon-shape="quadrado"] .app-icon { border-radius: 0; }
+html[data-icon-size="pequeno"] .app-icon { zoom: 0.8; }
+html[data-icon-size="grande"] .app-icon { zoom: 1.18; }
+html[data-avatar-shape="quadrado"] .avatar { border-radius: calc(var(--radius) * 0.6); }
+
+/* Every Tailwind spacing and size utility is a multiple of --spacing. */
+html[data-density="compacto"] { --spacing: 0.215rem; }
+html[data-density="espacoso"] { --spacing: 0.285rem; }
+
+/* ---- Botões ---- */
+html[data-button-shape="arredondado"] :is(.store-button, .download-button, button.rounded-full, a.rounded-full):not([role="switch"], .avatar) {
+  border-radius: calc(var(--radius) * 0.85);
+}
+html[data-button-shape="quadrado"] :is(.store-button, .download-button, button.rounded-full, a.rounded-full):not([role="switch"], .avatar) {
+  border-radius: 0;
+}
+html[data-button-size="pequeno"] :is(.store-button, .download-button) { zoom: 0.88; }
+html[data-button-size="grande"] :is(.store-button, .download-button) { zoom: 1.14; }
+html[data-button-style="contorno"] :is(.store-button, .download-button, button, a).bg-primary {
+  background-color: transparent;
+  color: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+html[data-button-bold="on"] :is(.store-button, .download-button, button) { font-weight: 700; }
+html[data-download-size="grande"] .download-button {
+  height: 4rem;
+  font-size: 1.1rem;
+}
+html[data-press-effect="off"] :is(*:active, .group:active *) {
+  scale: none !important;
+}
+
+/* ---- Texto e leitura ---- */
+html[data-text-size="pequeno"] { font-size: 90%; }
+html[data-text-size="grande"] { font-size: 112.5%; }
+html[data-text-size="enorme"] { font-size: 125%; }
+
+html[data-font="sistema"] { --app-font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+html[data-font="serifada"] { --app-font: Georgia, "Times New Roman", serif; }
+html[data-font="mono"] { --app-font: ui-monospace, "Courier New", monospace; }
+html[data-heading-font="texto"] { --app-heading-font: var(--app-font); }
+html[data-heading-font="serifada"] { --app-heading-font: Georgia, "Times New Roman", serif; }
+html[data-heading-font="mono"] { --app-heading-font: ui-monospace, "Courier New", monospace; }
+
+html[data-bold-text="on"] body { font-weight: 600; }
+html[data-bold-text="on"] :is(.font-normal, .font-medium) { font-weight: 600; }
+html[data-bold-text="on"] .font-semibold { font-weight: 700; }
+html[data-bold-text="on"] .font-bold { font-weight: 800; }
+html[data-line-spacing="maior"] :is(p, li, label) { line-height: 1.8; }
+html[data-letter-spacing="largo"] body { letter-spacing: 0.045em; }
+html[data-uppercase-titles="on"] :is(h1, h2, h3) { text-transform: uppercase; }
+
+/* ---- Animações ---- */
+html[data-animation-speed="lenta"] *:not(.animate-spin),
+html[data-animation-speed="lenta"] *::before,
+html[data-animation-speed="lenta"] *::after {
+  transition-duration: 550ms !important;
+  animation-duration: 650ms !important;
+}
+html[data-animation-speed="rapida"] *:not(.animate-spin),
+html[data-animation-speed="rapida"] *::before,
+html[data-animation-speed="rapida"] *::after {
+  transition-duration: 70ms !important;
+  animation-duration: 110ms !important;
+}
+
+@keyframes page-fade {
+  from { opacity: 0; }
+}
+@keyframes page-slide {
+  from { opacity: 0; translate: 0 14px; }
+}
+html[data-page-transition="aparecer"] .page-enter { animation: page-fade 240ms ease-out; }
+html[data-page-transition="deslizar"] .page-enter { animation: page-slide 260ms ease-out; }
 
 /*
  * Animations off: nothing fades, slides or shrinks. The scale utilities are used only for
@@ -208,4 +330,26 @@ html[data-animations="off"] *::after {
   animation: none !important;
   scale: none !important;
   scroll-behavior: auto !important;
+}
+
+/* ---- Barras e menus ---- */
+html[data-nav-labels="off"] .nav-label { display: none; }
+html[data-nav-indicator="linha"] .nav-pill,
+html[data-nav-indicator="nenhum"] .nav-pill { display: none; }
+html[data-nav-indicator="linha"] .nav-item[aria-current="page"] {
+  box-shadow: inset 0 3px 0 var(--primary);
+}
+html[data-nav-style="flutuante"] .bottom-nav {
+  inset-inline: 0.75rem;
+  bottom: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  box-shadow: 0 10px 30px oklch(0 0 0 / 0.55);
+}
+html[data-nav-size="compacta"] .nav-item { padding-top: 0.3rem; padding-bottom: 0.25rem; }
+html[data-nav-size="alta"] .nav-item { padding-top: 1.15rem; padding-bottom: 1rem; }
+html[data-translucent-bars="off"] :is(.top-bar, .bottom-nav) {
+  background-color: var(--background);
+  backdrop-filter: none;
 }
