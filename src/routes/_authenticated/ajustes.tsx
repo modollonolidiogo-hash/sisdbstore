@@ -82,7 +82,7 @@ function NavigationStylePicker({ selected, onSelect }: { selected: string; onSel
           </>
         ) : (
           <div className={`flex w-full items-center justify-around ${id === "fixa" ? "rounded-none border-t border-white/20 bg-[#111]" : id === "flutuante" ? "rounded-full border border-white/15 bg-[#111] shadow-lg" : "rounded-2xl border border-white/10 bg-[#111]"} ${large ? "min-h-16 px-3" : "min-h-11 px-1"}`}>
-            {[["Apps", LayoutGrid], ["Pesquisa", Search], ["Publicar", Upload], ["Você", UserRound]].map(([label, Icon], index) => (
+            {[{ label: "Apps", Icon: LayoutGrid }, { label: "Pesquisa", Icon: Search }, { label: "Publicar", Icon: Upload }, { label: "Você", Icon: UserRound }].map(({ label, Icon }, index) => (
               <span key={String(label)} className={`flex flex-col items-center justify-center gap-0.5 ${large ? "min-w-14 text-xs" : "min-w-10 text-[8px]"} ${index === 0 ? "text-sky-400" : "text-white/65"}`}>
                 <Icon className={large ? "h-5 w-5" : "h-3.5 w-3.5"}/>{label as string}
               </span>
