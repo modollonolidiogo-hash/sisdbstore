@@ -240,7 +240,13 @@ export const PREFERENCE_OPTIONS = [
     { id: "fixa", label: "Presa na borda" },
     { id: "flutuante", label: "Flutuante" },
     { id: "galeria", label: "Estilo Galeria" },
+    { id: "compacta", label: "Minimalista" },
   ], "fixa"),
+  choice("barras", "navAnimation", "Animação da barra de baixo", "Escolha como o destaque se movimenta quando você troca de aba.", [
+    { id: "deslizar", label: "Deslizar" },
+    { id: "pulso", label: "Pulsar" },
+    { id: "nenhuma", label: "Sem animação" },
+  ], "deslizar"),
   choice("barras", "navSize", "Altura da barra de baixo", "Uma barra mais baixa ou mais alta.", [
     { id: "compacta", label: "Baixa" },
     { id: "normal", label: "Normal" },
