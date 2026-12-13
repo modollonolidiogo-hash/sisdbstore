@@ -466,3 +466,33 @@ html[data-nav-animation="nenhuma"] .gallery-search-button {
 html[data-nav-animation="pulso"] .gallery-nav-tab-active {
   animation: nav-indicator-pulse 420ms cubic-bezier(.2,.8,.2,1) both;
 }
+
+
+/* ---- Cor da personalização aplicada também aos controles e ícones ---- */
+html[data-accent] {
+  --ring: var(--primary);
+  --sidebar-primary: var(--primary);
+  --sidebar-ring: var(--primary);
+  --chart-1: var(--primary);
+}
+html[data-accent] :is(button.bg-primary, a.bg-primary, .store-button, .download-button) {
+  background-color: var(--primary);
+  border-color: var(--primary);
+}
+html[data-accent] :is(button.text-primary, a.text-primary, .nav-item[aria-current="page"], .gallery-nav-tab-active) {
+  color: var(--primary);
+}
+html[data-accent] :is(button.border-primary, a.border-primary, .nav-item[aria-current="page"]) {
+  border-color: var(--primary);
+}
+html[data-accent] .gallery-nav-tab-active {
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+html[data-accent] .gallery-nav-tab-active svg,
+html[data-accent] .nav-item[aria-current="page"] svg,
+html[data-accent] .accent-icon {
+  color: var(--primary);
+}
+html[data-accent] :is(.bg-primary\/10, .bg-primary\/15, .bg-primary\/20) {
+  background-color: color-mix(in oklab, var(--primary) 14%, transparent);
+}
