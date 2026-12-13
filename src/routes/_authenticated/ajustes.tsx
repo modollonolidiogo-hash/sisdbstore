@@ -60,44 +60,69 @@ function Panel({ children, title, hint }: {
   );
 }
 
-function GalleryBarPreview() {
-  const [open, setOpen] = useState(false);
+function NavigationStylePicker({ selected, onSelect }: { selected: string; onSelect: (value: string) => void }) {
+  const [preview, setPreview] = useState<string | null>(null);
+  const styles = [
+    { id: "fixa", title: "Barra fixa", description: "Ocupa toda a largura e fica presa embaixo." },
+    { id: "flutuante", title: "Barra flutuante", description: "Fica suspensa com espaço nas laterais." },
+    { id: "galeria", title: "Estilo Galeria", description: "Cápsula escura, abas azuis e pesquisa separada." },
+    { id: "compacta", title: "Barra minimalista", description: "Mais discreta, baixa e compacta." },
+  ];
+  const drawing = (id: string, large = false) => (
+    <div className={`w-full rounded-xl bg-[#252525] ${large ? "p-5" : "p-2"}`}>
+      <div className={`flex items-center gap-1.5 ${id === "galeria" ? "justify-center" : ""}`}>
+        {id === "galeria" ? (
+          <>
+            <div className={`flex min-w-0 flex-1 items-center justify-around rounded-full bg-black ${large ? "gap-2 p-2" : "gap-1 p-1"}`}>
+              <span className={`flex flex-1 items-center justify-center gap-1 rounded-full bg-[#087eb8] text-white ${large ? "min-h-12 text-sm" : "min-h-8 text-[9px]"}`}><LayoutGrid className={large ? "h-4 w-4" : "h-3 w-3"}/>Apps</span>
+              <span className={`flex flex-1 items-center justify-center gap-1 text-white ${large ? "text-sm" : "text-[9px]"}`}><Upload className="h-3 w-3"/>Publicar</span>
+              <span className={`flex flex-1 items-center justify-center gap-1 text-white ${large ? "text-sm" : "text-[9px]"}`}><UserRound className="h-3 w-3"/>Você</span>
+            </div>
+            <span className={`flex shrink-0 items-center justify-center rounded-full bg-black text-white ${large ? "h-12 w-12" : "h-9 w-9"}`}><Search className="h-4 w-4"/></span>
+          </>
+        ) : (
+          <div className={`flex w-full items-center justify-around ${id === "fixa" ? "rounded-none border-t border-white/20 bg-[#111]" : id === "flutuante" ? "rounded-full border border-white/15 bg-[#111] shadow-lg" : "rounded-2xl border border-white/10 bg-[#111]"} ${large ? "min-h-16 px-3" : "min-h-11 px-1"}`}>
+            {[["Apps", LayoutGrid], ["Pesquisa", Search], ["Publicar", Upload], ["Você", UserRound]].map(([label, Icon], index) => (
+              <span key={String(label)} className={`flex flex-col items-center justify-center gap-0.5 ${large ? "min-w-14 text-xs" : "min-w-10 text-[8px]"} ${index === 0 ? "text-sky-400" : "text-white/65"}`}>
+                <Icon className={large ? "h-5 w-5" : "h-3.5 w-3.5"}/>{label as string}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="w-full rounded-2xl border border-border bg-secondary/30 p-3 text-left transition-colors hover:bg-secondary/60" aria-label="Conferir prévia da barra estilo Galeria">
-        <div className="mb-2 flex items-center justify-between">
-          <span className="text-sm font-semibold">Prévia da barra Galeria</span>
-          <span className="text-xs font-semibold text-primary">Toque para conferir</span>
-        </div>
-        <div className="flex items-center gap-2 rounded-2xl bg-background p-2">
-          <div className="flex min-h-14 min-w-0 flex-1 items-center justify-around gap-1 rounded-full bg-[#151515] p-1.5">
-            <span className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-[#087eb8] px-2 text-xs font-semibold text-white"><ImageIcon className="h-4 w-4" />Fotos</span>
-            <span className="flex flex-1 items-center justify-center gap-1 text-xs text-white"><Images className="h-4 w-4" />Álbuns</span>
-            <span className="flex flex-1 items-center justify-center gap-1 text-xs text-white"><Plus className="h-4 w-4" />Criar</span>
-          </div>
-          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#151515] text-white"><Search className="h-6 w-6" /></span>
-        </div>
-        <p className="mt-2 text-xs text-muted-foreground">Barra escura arredondada, aba azul e pesquisa em um botão separado.</p>
-      </button>
-      {open && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Prévia da barra estilo Galeria" onClick={() => setOpen(false)}>
-          <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#101010] p-4 text-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
-            <div className="mb-6 flex items-center justify-between">
-              <div><p className="text-xs text-white/60">CONFIRA O VISUAL</p><h3 className="text-lg font-semibold">Barra estilo Galeria</h3></div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Fechar prévia" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><X className="h-5 w-5" /></button>
+      <div className="grid grid-cols-2 gap-3">
+        {styles.map((style) => (
+          <button key={style.id} type="button" onClick={() => setPreview(style.id)} aria-pressed={selected === style.id}
+            className={`rounded-2xl border p-2 text-left transition-colors ${selected === style.id ? "border-primary bg-primary/10" : "border-border bg-secondary/20 hover:bg-secondary/50"}`}>
+            {drawing(style.id)}
+            <span className="mt-2 flex items-center justify-between gap-1">
+              <span className="text-xs font-semibold">{style.title}</span>
+              {selected === style.id && <span className="text-[10px] font-bold text-primary">✓ Ativa</span>}
+            </span>
+            <span className="mt-1 block text-[10px] text-muted-foreground">Toque para conferir</span>
+          </button>
+        ))}
+      </div>
+      {preview && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/80 p-4" role="dialog" aria-modal="true" aria-label="Conferir estilo da barra" onClick={() => setPreview(null)}>
+          <div className="w-full max-w-md space-y-4 rounded-3xl border border-white/10 bg-[#151515] p-4 text-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="flex items-center justify-between">
+              <div><p className="text-xs text-white/55">PRÉVIA DA BARRA</p><h3 className="text-lg font-semibold">{styles.find((item) => item.id === preview)?.title}</h3></div>
+              <button type="button" onClick={() => setPreview(null)} aria-label="Fechar prévia" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><X className="h-5 w-5"/></button>
             </div>
-            <div className="rounded-2xl bg-[#292929] p-5">
-              <div className="mb-16 h-28 rounded-xl bg-gradient-to-br from-[#315c72] via-[#333d69] to-[#171717] opacity-90" />
-              <div className="flex items-center gap-2">
-                <div className="flex min-h-[68px] min-w-0 flex-1 items-center justify-around gap-1 rounded-full bg-black p-1.5">
-                  <span className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[#087eb8] px-2 text-sm font-semibold"><ImageIcon className="h-5 w-5" />Fotos</span>
-                  <span className="flex flex-1 items-center justify-center gap-2 text-sm"><Images className="h-5 w-5" />Álbuns</span>
-                  <span className="flex flex-1 items-center justify-center gap-2 text-sm"><Plus className="h-5 w-5" />Criar</span>
-                </div>
-                <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-black"><Search className="h-7 w-7" /></span>
-              </div>
+            <div className="rounded-2xl bg-[#303030] p-3">
+              <div className="mb-14 h-24 rounded-xl bg-gradient-to-br from-[#315c72] via-[#333d69] to-[#171717]"/>
+              {drawing(preview, true)}
             </div>
-            <p className="mt-4 text-center text-sm text-white/65">Toque fora da prévia ou no X para fechar.</p>
+            <button type="button" onClick={() => { onSelect(preview); setPreview(null); }}
+              className="min-h-12 w-full rounded-full bg-primary px-4 py-3 text-sm font-bold text-primary-foreground">
+              ✓ Conferir e escolher esta barra
+            </button>
+            <p className="text-center text-xs text-white/55">Você pode trocar de estilo quando quiser.</p>
           </div>
         </div>
       )}
@@ -225,7 +250,13 @@ function AdjustPage() {
                   />
                 ) : null}
               </div>
-              {option.kind === "choice" && (
+              {option.kind === "choice" && option.id === "navStyle" && (
+                <NavigationStylePicker
+                  selected={String(prefs.navStyle)}
+                  onSelect={(value) => change({ navStyle: value as Preferences["navStyle"] })}
+                />
+              )}
+              {option.kind === "choice" && option.id !== "navStyle" && (
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                   {option.values.map((value) => {
                     const selected = prefs[option.id as keyof Preferences] === value.id;
@@ -243,7 +274,6 @@ function AdjustPage() {
                   })}
                 </div>
               )}
-              {option.id === "navStyle" && <GalleryBarPreview />}
             </Panel>
           ))}
         </div>
