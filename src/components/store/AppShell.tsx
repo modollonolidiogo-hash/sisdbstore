@@ -93,10 +93,10 @@ export function AppShell({ children }: { children: ReactNode }) {
               <Link to="/" aria-current={isActive("/") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/") && "gallery-nav-tab-active")}>
                 <LayoutGrid className="h-5 w-5" /><span>Apps</span>
               </Link>
-              <Link to="/pesquisa" aria-current={pathname === "/pesquisa" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/pesquisa" && "gallery-nav-tab-active")}>
+              <Link to="/publicar" aria-current={pathname === "/publicar" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/publicar" && "gallery-nav-tab-active")}>
                 <Upload className="h-5 w-5" /><span>Publicar</span>
               </Link>
-              <Link to="/publicar" aria-current={pathname === "/publicar" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/publicar" && "gallery-nav-tab-active")}>
+              <Link to="/configuracoes" aria-current={isActive("/configuracoes") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/configuracoes") && "gallery-nav-tab-active")}>
                 <User className="h-5 w-5" /><span>Você</span>
               </Link>
             </div>
