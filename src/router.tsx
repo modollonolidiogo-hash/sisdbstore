@@ -6,7 +6,7 @@ export const getRouter = () => {
   // One client per request: a module-level QueryClient leaks cached data between SSR requests.
   // Data stays fresh for a while, so going back to a screen shows it at once instead of waiting.
   const queryClient = new QueryClient({
-    defaultOptions: { queries: { staleTime: 60_000, gcTime: 10 * 60_000 } },
+    defaultOptions: { queries: { staleTime: 5 * 60_000, gcTime: 20 * 60_000 } },
   });
 
   const router = createRouter({
