@@ -496,3 +496,16 @@ html[data-accent] .accent-icon {
 html[data-accent] :is(.bg-primary\/10, .bg-primary\/15, .bg-primary\/20) {
   background-color: color-mix(in oklab, var(--primary) 14%, transparent);
 }
+
+
+/* ---- Destaques da área de personalização seguem a cor escolhida ---- */
+html[data-accent] .adjust-page h1,
+html[data-accent] .adjust-page h2,
+html[data-accent] .adjust-page h3,
+html[data-accent] .adjust-page .adjust-accent-label {
+  color: var(--primary);
+}
+html[data-accent] .adjust-page .adjust-accent-icon,
+html[data-accent] .adjust-page > div:first-child > a svg {
+  color: var(--primary);
+}
