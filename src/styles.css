@@ -353,3 +353,80 @@ html[data-translucent-bars="off"] :is(.top-bar, .bottom-nav) {
   background-color: var(--background);
   backdrop-filter: none;
 }
+
+
+/* ---- Correção das animações e prévia da barra Galeria ---- */
+html[data-animations="on"][data-page-transition="aparecer"] .page-enter-active {
+  animation: page-fade 240ms ease-out both;
+}
+html[data-animations="on"][data-page-transition="deslizar"] .page-enter-active {
+  animation: page-slide 260ms cubic-bezier(.2,.75,.25,1) both;
+}
+html[data-animations="off"] .page-enter-active {
+  animation: none !important;
+}
+html[data-animation-speed="lenta"] .page-enter-active { animation-duration: 520ms !important; }
+html[data-animation-speed="rapida"] .page-enter-active { animation-duration: 120ms !important; }
+
+html[data-nav-style="galeria"] .gallery-bottom-nav {
+  border: 0;
+  background: transparent;
+  backdrop-filter: none;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.gallery-nav-capsule {
+  min-height: 66px;
+  padding: 6px;
+  gap: 3px;
+  border: 1px solid oklch(1 0 0 / .08);
+  border-radius: 999px;
+  background: #151515;
+  box-shadow: 0 8px 28px oklch(0 0 0 / .38);
+}
+.gallery-nav-tab {
+  display: flex;
+  min-width: 0;
+  min-height: 52px;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+  border-radius: 999px;
+  color: #f4f4f5;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+}
+.gallery-nav-tab-active {
+  background: #087eb8;
+  color: white;
+}
+.gallery-search-button {
+  display: flex;
+  width: 66px;
+  height: 66px;
+  flex: 0 0 66px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #151515;
+  color: white;
+  box-shadow: 0 8px 28px oklch(0 0 0 / .38);
+  transition: transform 180ms ease, background-color 180ms ease;
+}
+.gallery-search-button:active,
+.gallery-nav-tab:active { transform: scale(.96); }
+@media (max-width: 370px) {
+  .gallery-nav-layout { gap: 8px; padding-inline: 8px; }
+  .gallery-nav-capsule { min-height: 58px; padding: 4px; }
+  .gallery-nav-tab { min-height: 48px; gap: 4px; padding-inline: 7px; font-size: 11px; }
+  .gallery-nav-tab svg { width: 17px; height: 17px; }
+  .gallery-search-button { width: 58px; height: 58px; flex-basis: 58px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter-active,
+  .gallery-nav-tab,
+  .gallery-search-button { animation: none !important; transition: none !important; }
+}
