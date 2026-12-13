@@ -164,7 +164,7 @@ function AdjustPage() {
   const count = PREFERENCE_OPTIONS.length;
 
   return (
-    <div className="space-y-5">
+    <div className="adjust-page space-y-5">
       <div className="flex items-center gap-2">
         <Link
           to="/ajustes"
