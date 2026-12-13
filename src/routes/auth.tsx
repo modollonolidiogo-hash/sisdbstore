@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { LogIn } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 
 import {
   AuthDivider,
@@ -38,13 +38,6 @@ function AuthRoute() {
   const [error, setError] = useState("");
   const [sent, setSent] = useState(false);
   const goHome = () => void navigate({ to: "/", replace: true });
-
-  // Someone already signed in has nothing to do here.
-  useEffect(() => {
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session) void navigate({ to: "/", replace: true });
-    });
-  }, [navigate]);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
