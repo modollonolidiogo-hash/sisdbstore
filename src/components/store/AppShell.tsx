@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Images, Image as ImageIcon, LayoutGrid, Plus, Search, Upload, User } from "lucide-react";
+import { Image as ImageIcon, LayoutGrid, Search, Upload, User } from "lucide-react";
 import { useEffect, type ReactNode } from "react";
 
 import logo from "@/assets/sisdb-logo.png.asset.json";
@@ -91,22 +91,22 @@ export function AppShell({ children }: { children: ReactNode }) {
           <div className="gallery-nav-layout mx-auto flex max-w-3xl items-center justify-center gap-3 px-3 pb-3 pt-2">
             <div className="gallery-nav-capsule flex min-w-0 flex-1 items-center justify-around">
               <Link to="/" aria-current={isActive("/") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/") && "gallery-nav-tab-active")}>
-                <ImageIcon className="h-5 w-5" /><span>Fotos</span>
+                <LayoutGrid className="h-5 w-5" /><span>Apps</span>
               </Link>
               <Link to="/pesquisa" aria-current={pathname === "/pesquisa" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/pesquisa" && "gallery-nav-tab-active")}>
-                <Images className="h-5 w-5" /><span>Álbuns</span>
+                <Upload className="h-5 w-5" /><span>Publicar</span>
               </Link>
               <Link to="/publicar" aria-current={pathname === "/publicar" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/publicar" && "gallery-nav-tab-active")}>
-                <Plus className="h-5 w-5" /><span>Criar</span>
+                <User className="h-5 w-5" /><span>Você</span>
               </Link>
             </div>
-            <Link to="/pesquisa" aria-label="Pesquisar" className="gallery-search-button">
+            <Link to="/pesquisa" aria-label="Pesquisa" className="gallery-search-button">
               <Search className="h-6 w-6" />
             </Link>
           </div>
         </nav>
       ) : (
-        <nav className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur sm:hidden">
+        <nav className={cn("bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/95 backdrop-blur sm:hidden", prefs.navStyle === "compacta" && "nav-compact")}>
           <div className="mx-auto flex max-w-3xl">
             {NAV.map((item) => {
               const active = isActive(item.to);
@@ -117,7 +117,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 )}>
                   <span className="relative flex h-8 w-16 items-center justify-center">
                     <span aria-hidden className={cn(
-                      "nav-pill absolute inset-0 rounded-full bg-primary/20 transition-[transform,opacity] duration-300 ease-out group-active:bg-primary/30",
+                      "nav-pill absolute inset-0 rounded-full bg-primary/20 transition-[transform,opacity] duration-300 ease-out group-active:bg-primary/30", prefs.navAnimation === "pulso" && "nav-pill-pulse", prefs.navAnimation === "nenhuma" && "nav-pill-static",
                       active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0 group-active:scale-x-75 group-active:opacity-100",
                     )} />
                     <item.icon className={cn("relative h-5 w-5 transition-transform duration-200 group-active:scale-90", active && "scale-110")} strokeWidth={active ? 2.5 : 2} />
