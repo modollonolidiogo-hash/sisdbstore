@@ -227,7 +227,7 @@ export const PREFERENCE_OPTIONS = [
     { id: "nenhuma", label: "Sem movimento" },
     { id: "aparecer", label: "Aparecer" },
     { id: "deslizar", label: "Deslizar" },
-  ], "nenhuma"),
+  ], "aparecer"),
 
   // Barras e menus
   toggle("barras", "navLabels", "Nomes na barra de baixo", "Mostra o nome embaixo de cada ícone."),
@@ -239,6 +239,7 @@ export const PREFERENCE_OPTIONS = [
   choice("barras", "navStyle", "Estilo da barra de baixo", "Presa na borda ou flutuando sobre a tela.", [
     { id: "fixa", label: "Presa na borda" },
     { id: "flutuante", label: "Flutuante" },
+    { id: "galeria", label: "Estilo Galeria" },
   ], "fixa"),
   choice("barras", "navSize", "Altura da barra de baixo", "Uma barra mais baixa ou mais alta.", [
     { id: "compacta", label: "Baixa" },
