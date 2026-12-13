@@ -1,4 +1,4 @@
-import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   ChevronRight,
@@ -35,7 +35,6 @@ export const Route = createFileRoute("/_authenticated/configuracoes")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(appsQuery),
   component: SettingsPage,
   errorComponent: PageError,
   notFoundComponent: PageNotFound,
@@ -63,7 +62,7 @@ function SettingsPage() {
   const me = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { data: apps } = useSuspenseQuery(appsQuery);
+  const { data: apps = [] } = useQuery(appsQuery);
   const mine = apps.filter((app) => app.created_by === me.id);
   const ratings = mine.reduce((sum, app) => sum + app.rating_count, 0);
   const stats = [
