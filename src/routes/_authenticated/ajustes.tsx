@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Info, RotateCcw, UserRound } from "lucide-react";
+import { ArrowLeft, ChevronRight, Image as ImageIcon, Images, Info, Plus, RotateCcw, Search, UserRound, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -57,6 +57,51 @@ function Panel({ children, title, hint }: {
       )}
       {children}
     </section>
+  );
+}
+
+function GalleryBarPreview() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)} className="w-full rounded-2xl border border-border bg-secondary/30 p-3 text-left transition-colors hover:bg-secondary/60" aria-label="Conferir prévia da barra estilo Galeria">
+        <div className="mb-2 flex items-center justify-between">
+          <span className="text-sm font-semibold">Prévia da barra Galeria</span>
+          <span className="text-xs font-semibold text-primary">Toque para conferir</span>
+        </div>
+        <div className="flex items-center gap-2 rounded-2xl bg-background p-2">
+          <div className="flex min-h-14 min-w-0 flex-1 items-center justify-around gap-1 rounded-full bg-[#151515] p-1.5">
+            <span className="flex min-h-11 flex-1 items-center justify-center gap-1 rounded-full bg-[#087eb8] px-2 text-xs font-semibold text-white"><ImageIcon className="h-4 w-4" />Fotos</span>
+            <span className="flex flex-1 items-center justify-center gap-1 text-xs text-white"><Images className="h-4 w-4" />Álbuns</span>
+            <span className="flex flex-1 items-center justify-center gap-1 text-xs text-white"><Plus className="h-4 w-4" />Criar</span>
+          </div>
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#151515] text-white"><Search className="h-6 w-6" /></span>
+        </div>
+        <p className="mt-2 text-xs text-muted-foreground">Barra escura arredondada, aba azul e pesquisa em um botão separado.</p>
+      </button>
+      {open && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/75 p-4" role="dialog" aria-modal="true" aria-label="Prévia da barra estilo Galeria" onClick={() => setOpen(false)}>
+          <div className="w-full max-w-lg rounded-3xl border border-white/10 bg-[#101010] p-4 text-white shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-6 flex items-center justify-between">
+              <div><p className="text-xs text-white/60">CONFIRA O VISUAL</p><h3 className="text-lg font-semibold">Barra estilo Galeria</h3></div>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Fechar prévia" className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10"><X className="h-5 w-5" /></button>
+            </div>
+            <div className="rounded-2xl bg-[#292929] p-5">
+              <div className="mb-16 h-28 rounded-xl bg-gradient-to-br from-[#315c72] via-[#333d69] to-[#171717] opacity-90" />
+              <div className="flex items-center gap-2">
+                <div className="flex min-h-[68px] min-w-0 flex-1 items-center justify-around gap-1 rounded-full bg-black p-1.5">
+                  <span className="flex min-h-14 flex-1 items-center justify-center gap-2 rounded-full bg-[#087eb8] px-2 text-sm font-semibold"><ImageIcon className="h-5 w-5" />Fotos</span>
+                  <span className="flex flex-1 items-center justify-center gap-2 text-sm"><Images className="h-5 w-5" />Álbuns</span>
+                  <span className="flex flex-1 items-center justify-center gap-2 text-sm"><Plus className="h-5 w-5" />Criar</span>
+                </div>
+                <span className="flex h-[68px] w-[68px] shrink-0 items-center justify-center rounded-full bg-black"><Search className="h-7 w-7" /></span>
+              </div>
+            </div>
+            <p className="mt-4 text-center text-sm text-white/65">Toque fora da prévia ou no X para fechar.</p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -198,6 +243,7 @@ function AdjustPage() {
                   })}
                 </div>
               )}
+              {option.id === "navStyle" && <GalleryBarPreview />}
             </Panel>
           ))}
         </div>
