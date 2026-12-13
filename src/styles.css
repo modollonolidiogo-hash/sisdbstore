@@ -430,3 +430,39 @@ html[data-nav-style="galeria"] .gallery-bottom-nav {
   .gallery-nav-tab,
   .gallery-search-button { animation: none !important; transition: none !important; }
 }
+
+
+/* ---- Estilos e animações selecionáveis da barra inferior ---- */
+@keyframes nav-indicator-pulse {
+  0% { transform: scale(.72); opacity: .35; }
+  65% { transform: scale(1.08); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+html[data-nav-animation="pulso"] .nav-item[aria-current="page"] .nav-pill {
+  animation: nav-indicator-pulse 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+html[data-nav-animation="nenhuma"] .nav-pill {
+  transition: none !important;
+  animation: none !important;
+}
+html[data-nav-style="compacta"] .bottom-nav:not(.gallery-bottom-nav) {
+  border-radius: 1rem 1rem 0 0;
+}
+html[data-nav-style="compacta"] .nav-item {
+  gap: 0;
+  padding-top: .35rem;
+  padding-bottom: .35rem;
+}
+html[data-nav-style="compacta"] .nav-item > span:first-child {
+  height: 1.6rem;
+}
+html[data-nav-style="compacta"] .nav-label {
+  font-size: 9px;
+}
+html[data-nav-animation="nenhuma"] .gallery-nav-tab,
+html[data-nav-animation="nenhuma"] .gallery-search-button {
+  transition: none !important;
+}
+html[data-nav-animation="pulso"] .gallery-nav-tab-active {
+  animation: nav-indicator-pulse 420ms cubic-bezier(.2,.8,.2,1) both;
+}
