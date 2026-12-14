@@ -81,7 +81,8 @@ function Home() {
       {prefs.showNewApps && <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />}
       {prefs.showMostUsed && <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />}
 
-      {savedApps.length > 0 && (
+      {prefs.showWelcome && <div className="px-1"><p className="text-xs text-muted-foreground">Bem-vindo de volta,</p><h1 className="font-heading text-xl font-bold">{me.displayName} <span className="text-primary">👋</span></h1></div>}
+      {prefs.showSavedApps && savedApps.length > 0 && (
         <section className="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-3">
           <div className="flex items-center justify-between gap-2 px-1">
             <h2 className="flex items-center gap-2 font-heading text-base font-semibold"><Bookmark className="h-4 w-4 text-primary" />Salvos para depois</h2>
