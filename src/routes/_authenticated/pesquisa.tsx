@@ -108,8 +108,9 @@ function SearchPage() {
       {results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border px-4 py-14 text-center">
           <Search className="mx-auto mb-3 h-7 w-7 text-muted-foreground" />
-          <p className="text-sm font-medium">Nenhum app encontrado.</p>
-          <p className="mt-1 text-xs text-muted-foreground">Tente outro nome ou uma palavra diferente.</p>
+          <p className="text-sm font-medium">{savedOnly ? "Você ainda não salvou nenhum app." : "Nenhum app encontrado."}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{savedOnly ? "Toque no ícone de marcador em um aplicativo para guardá-lo aqui." : "Tente outro nome ou uma palavra diferente."}</p>
+          {savedOnly && <button type="button" onClick={() => setSavedOnly(false)} className="mt-3 text-xs font-semibold text-primary">Ver todos os apps</button>}
         </div>
       ) : (
         <div className="divide-y divide-border/60">
