@@ -141,12 +141,16 @@ function AdjustPage() {
 
   const save = useMutation({
     mutationFn: async (next: Preferences) => {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from("profiles")
         .update({ preferences: next })
-        .eq("id", me.id);
+        .eq("id", me.id)
+        .select("id")
+        .maybeSingle();
       if (error) throw new Error(error.message);
+      if (!data) throw new Error("A conta não autorizou a gravação das preferências. Confira a sessão e as permissões do perfil.");
     },
+    retry: 1,
     onMutate: (next) => {
       const previous = queryClient.getQueryData(meQuery.queryKey);
       queryClient.setQueryData(meQuery.queryKey, (old) =>
@@ -154,13 +158,16 @@ function AdjustPage() {
       );
       return { previous };
     },
-    onError: (_error, _next, context) => {
+    onError: (error, _next, context) => {
       if (context?.previous) queryClient.setQueryData(meQuery.queryKey, context.previous);
-      toast.error("Não foi possível salvar o ajuste.");
+      toast.error(`Não foi possível salvar o ajuste: ${error.message}`);
     },
   });
 
-  const change: Change = (patch) => save.mutate({ ...prefs, ...patch });
+  const change: Change = (patch) => {
+    const current = queryClient.getQueryData(meQuery.queryKey)?.preferences ?? prefs;
+    save.mutate({ ...current, ...patch });
+  };
   const count = PREFERENCE_OPTIONS.length;
 
   return (
