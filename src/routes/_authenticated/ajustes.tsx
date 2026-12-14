@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Image as ImageIcon, Images, Info, LayoutGrid, Plus, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, Copy, GripVertical, Image as ImageIcon, Images, Info, LayoutGrid, Plus, RotateCcw, Search, Trash2, Upload, UserRound, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
@@ -16,6 +16,8 @@ import {
   PREFERENCE_OPTIONS,
   PREFERENCE_SECTIONS,
   STORE_VERSION,
+  type HomeBlock,
+  type HomeBlockType,
   type Preferences,
   type PreferenceSectionId,
 } from "@/lib/store-rules";
@@ -137,6 +139,7 @@ function AdjustPage() {
   const section = PREFERENCE_SECTIONS.find((item) => item.id === secao);
   const isAccount = secao === "conta";
   const isAbout = secao === "sobre";
+  const isEditor = secao === "editor";
   const prefs = me.preferences;
 
   const save = useMutation({
@@ -227,6 +230,11 @@ function AdjustPage() {
               );
             })}
           </div>
+          <Panel title="Editor da tela inicial" hint="Monte sua própria página: adicione blocos reais, arraste para ordenar, duplique e edite os textos.">
+            <Link to="/ajustes" search={{ secao: "editor" }} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground">
+              <LayoutGrid className="h-4 w-4" /> Personalizar tela inicial
+            </Link>
+          </Panel>
           <div className="space-y-2 pt-2">
             <p className="px-1 text-xs font-semibold uppercase tracking-wide text-primary">Conta e loja</p>
             <Link to="/ajustes" search={{ secao: "conta" }} className="card-surface flex items-center justify-between gap-3 px-4 py-4">
@@ -287,6 +295,7 @@ function AdjustPage() {
         </div>
       )}
 
+      {isEditor && <HomeEditor initial={prefs.homeLayout} onSave={(homeLayout) => save.mutate({ ...prefs, homeLayout })} />}
       {isAccount && <AccountSection />}
       {isAbout && (
         <>
@@ -310,6 +319,90 @@ function AdjustPage() {
           </Panel>
         </>
       )}
+    </div>
+  );
+}
+
+
+const BLOCK_TEMPLATES: { type: HomeBlockType; title: string; content?: string; target?: HomeBlock["target"] }[] = [
+  { type: "heading", title: "Título da seção" },
+  { type: "text", title: "Novidades da loja", content: "Escreva aqui um aviso ou uma descrição." },
+  { type: "featured", title: "App em destaque" },
+  { type: "new", title: "Novos aplicativos" },
+  { type: "apps", title: "Todos os aplicativos" },
+  { type: "button", title: "Explorar aplicativos", target: "/pesquisa" },
+  { type: "spacer", title: "Espaço" },
+];
+
+function HomeEditor({ initial, onSave }: { initial: HomeBlock[]; onSave: (blocks: HomeBlock[]) => void }) {
+  const [blocks, setBlocks] = useState<HomeBlock[]>(() => initial.length ? initial : [
+    { id: crypto.randomUUID(), type: "featured", title: "Em destaque" },
+    { id: crypto.randomUUID(), type: "new", title: "Novos apps" },
+    { id: crypto.randomUUID(), type: "apps", title: "Sugestões para você" },
+  ]);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [dirty, setDirty] = useState(false);
+  const update = (next: HomeBlock[]) => { setBlocks(next); setDirty(true); };
+  const add = (template: typeof BLOCK_TEMPLATES[number]) => update([...blocks, { ...template, id: crypto.randomUUID() }]);
+  const move = (from: number, to: number) => {
+    if (to < 0 || to >= blocks.length) return;
+    const next = [...blocks]; const [item] = next.splice(from, 1); next.splice(to, 0, item); update(next);
+  };
+  const duplicate = (index: number) => {
+    const copy = { ...blocks[index], id: crypto.randomUUID(), title: blocks[index].title + " (cópia)" };
+    const next = [...blocks]; next.splice(index + 1, 0, copy); update(next);
+  };
+  const changeBlock = (id: string, patch: Partial<HomeBlock>) => update(blocks.map((block) => block.id === id ? { ...block, ...patch } : block));
+  const typeLabel = (type: HomeBlockType) => BLOCK_TEMPLATES.find((item) => item.type === type)?.title ?? type;
+
+  return (
+    <div className="space-y-4">
+      <Panel title="Adicionar blocos" hint="Cada bloco abaixo aparece de verdade na tela inicial.">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {BLOCK_TEMPLATES.map((item) => (
+            <button key={item.type} type="button" onClick={() => add(item)} className="flex min-h-12 items-center gap-2 rounded-xl border border-border bg-secondary/40 px-3 py-2 text-left text-xs font-semibold hover:border-primary">
+              <Plus className="h-4 w-4 shrink-0 text-primary" /> {item.title}
+            </button>
+          ))}
+        </div>
+      </Panel>
+      <Panel title="Sua tela inicial" hint="Segure e arraste um bloco para mudar a ordem. No celular, também use as setas.">
+        <div className="space-y-3">
+          {blocks.map((block, index) => (
+            <div key={block.id} draggable onDragStart={() => setDragging(block.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
+              if (!dragging || dragging === block.id) return;
+              const from = blocks.findIndex((item) => item.id === dragging);
+              const to = blocks.findIndex((item) => item.id === block.id);
+              move(from, to); setDragging(null);
+            }} onDragEnd={() => setDragging(null)}
+              className={`rounded-2xl border p-3 space-y-2 ${dragging === block.id ? "border-primary bg-primary/10 opacity-70" : "border-border bg-secondary/20"}`}>
+              <div className="flex items-center gap-2">
+                <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-muted-foreground" />
+                <span className="min-w-0 flex-1 text-xs font-semibold text-primary">{typeLabel(block.type)} · Bloco {index + 1}</span>
+                <button type="button" aria-label="Mover para cima" disabled={index === 0} onClick={() => move(index, index - 1)} className="rounded-lg p-1.5 hover:bg-secondary disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
+                <button type="button" aria-label="Mover para baixo" disabled={index === blocks.length - 1} onClick={() => move(index, index + 1)} className="rounded-lg p-1.5 hover:bg-secondary disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
+                <button type="button" aria-label="Duplicar bloco" onClick={() => duplicate(index)} className="rounded-lg p-1.5 hover:bg-secondary"><Copy className="h-4 w-4" /></button>
+                <button type="button" aria-label="Excluir bloco" onClick={() => update(blocks.filter((item) => item.id !== block.id))} className="rounded-lg p-1.5 text-destructive hover:bg-destructive/10"><Trash2 className="h-4 w-4" /></button>
+              </div>
+              {block.type !== "spacer" && (
+                <Input value={block.title} onChange={(event) => changeBlock(block.id, { title: event.target.value })} placeholder="Nome do bloco" aria-label="Nome do bloco" />
+              )}
+              {block.type === "text" && <textarea value={block.content ?? ""} onChange={(event) => changeBlock(block.id, { content: event.target.value })} placeholder="Escreva o conteúdo..." className="min-h-20 w-full rounded-xl border border-input bg-background px-3 py-2 text-sm" />}
+              {block.type === "button" && (
+                <select value={block.target ?? "/pesquisa"} onChange={(event) => changeBlock(block.id, { target: event.target.value as HomeBlock["target"] })} className="h-10 w-full rounded-xl border border-input bg-background px-3 text-sm">
+                  <option value="/pesquisa">Abrir pesquisa</option><option value="/publicar">Abrir publicar</option><option value="/configuracoes">Abrir meu perfil</option><option value="/ajustes">Abrir ajustes</option>
+                </select>
+              )}
+            </div>
+          ))}
+          {blocks.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Sua tela está vazia. Adicione um bloco acima.</p>}
+        </div>
+      </Panel>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => { update([]); }}>Limpar tudo</Button>
+        <Button type="button" className="flex-1 rounded-full" disabled={!dirty} onClick={() => onSave(blocks)}>Salvar tela inicial</Button>
+      </div>
+      <p className="text-center text-xs text-muted-foreground">As alterações só aparecem para sua conta depois de salvar. Você pode voltar aqui e editar quando quiser.</p>
     </div>
   );
 }
