@@ -30,10 +30,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   const prefs = me.preferences;
   useEffect(() => {
     const root = document.documentElement;
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyTheme = () => {
+      const dark = prefs.themeMode === "dark" || (prefs.themeMode === "system" && media.matches);
+      root.classList.toggle("dark", dark);
+      root.dataset.themeMode = prefs.themeMode;
+      root.style.colorScheme = dark ? "dark" : "light";
+    };
+    applyTheme();
+    if (prefs.themeMode === "system") media.addEventListener("change", applyTheme);
     for (const option of PREFERENCE_OPTIONS) {
       root.setAttribute(preferenceAttribute(option.id), preferenceAttributeValue(prefs[option.id]));
     }
     return () => {
+      media.removeEventListener("change", applyTheme);
       for (const option of PREFERENCE_OPTIONS) root.removeAttribute(preferenceAttribute(option.id));
     };
   }, [prefs]);
