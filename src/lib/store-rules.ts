@@ -302,7 +302,10 @@ export type HomeBlock = {
   content?: string;
   target?: "/pesquisa" | "/publicar" | "/configuracoes" | "/ajustes";
 };
+export type ThemeMode = "system" | "light" | "dark";
+
 export type Preferences = {
+  themeMode: ThemeMode;
   [Option in Declared as Option["id"]]: Option extends {
     kind: "choice";
     values: readonly { id: infer Value }[];
@@ -351,6 +354,7 @@ export function normalizePreferences(raw: unknown): Preferences {
       ).slice(0, 30)
     : [];
   result["customHomeEnabled"] = typeof saved["customHomeEnabled"] === "boolean" ? saved["customHomeEnabled"] : false;
+  result["themeMode"] = saved["themeMode"] === "light" || saved["themeMode"] === "dark" || saved["themeMode"] === "system" ? saved["themeMode"] : "system";
   return result as unknown as Preferences;
 }
 
