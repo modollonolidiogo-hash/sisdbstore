@@ -22,7 +22,6 @@ const NAV = [
 export function AppShell({ children }: { children: ReactNode }) {
   const me = useMe();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const href = useRouterState({ select: (state) => state.location.href });
   const isActive = (to: string) => {
     if (to === "/") return pathname === "/";
     return pathname.startsWith(to) || (to === "/configuracoes" && pathname.startsWith("/ajustes"));
@@ -49,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         <div className="mx-auto flex h-16 max-w-3xl items-center gap-3 px-4">
           {prefs.headerLogo && (
-            <Link to="/" className="flex shrink-0 items-center gap-2">
+            <Link preload="render" to="/" className="flex shrink-0 items-center gap-2">
               <img src={logo.url} alt="Sisdb Store" width={32} height={32} className="h-8 w-8 rounded-lg" />
               <span className="hidden font-heading text-base font-bold sm:inline">
                 Sisdb <span className="text-primary">Store</span>
@@ -57,14 +56,14 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )}
           {prefs.headerSearch && pathname !== "/pesquisa" && (
-            <Link to="/pesquisa" className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-secondary px-4 text-sm text-muted-foreground transition-colors hover:bg-accent">
+            <Link preload="render" to="/pesquisa" className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-secondary px-4 text-sm text-muted-foreground transition-colors hover:bg-accent">
               <Search className="h-4 w-4 shrink-0" />
               <span className="truncate">Pesquisar apps</span>
             </Link>
           )}
           <nav className="ml-auto hidden items-center gap-1 sm:flex">
             {NAV.slice(0, 3).map((item) => (
-              <Link key={item.to} to={item.to} className={cn(
+              <Link preload="render" key={item.to} to={item.to} className={cn(
                 "flex items-center gap-2 rounded-full px-3 py-2 text-sm font-medium transition-colors",
                 isActive(item.to) ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}>
@@ -73,7 +72,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           {prefs.headerAvatar && (
-            <Link to="/configuracoes" aria-label="Seu perfil" className="avatar ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary sm:ml-0">
+            <Link preload="render" to="/configuracoes" aria-label="Seu perfil" className="avatar ml-auto flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-sm font-semibold text-primary sm:ml-0">
               {initialOf(me.displayName)}
             </Link>
           )}
@@ -81,7 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl px-4 pt-4 pb-28 sm:pb-10">
-        <div key={href} className={cn("page-enter", prefs.animations && prefs.pageTransition !== "nenhuma" && "page-enter-active")}>
+        <div key={pathname} className={cn("page-enter", prefs.animations && prefs.pageTransition !== "nenhuma" && "page-enter-active")}>
           {children}
         </div>
       </main>
@@ -90,17 +89,17 @@ export function AppShell({ children }: { children: ReactNode }) {
         <nav aria-label="Navegação estilo galeria" className="bottom-nav gallery-bottom-nav fixed inset-x-0 bottom-0 z-40 sm:hidden">
           <div className="gallery-nav-layout mx-auto flex max-w-3xl items-center justify-center gap-3 px-3 pb-3 pt-2">
             <div className="gallery-nav-capsule flex min-w-0 flex-1 items-center justify-around">
-              <Link to="/" aria-current={isActive("/") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/") && "gallery-nav-tab-active")}>
+              <Link preload="render" to="/" aria-current={isActive("/") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/") && "gallery-nav-tab-active")}>
                 <LayoutGrid className="h-5 w-5" /><span>Apps</span>
               </Link>
-              <Link to="/publicar" aria-current={pathname === "/publicar" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/publicar" && "gallery-nav-tab-active")}>
+              <Link preload="render" to="/publicar" aria-current={pathname === "/publicar" ? "page" : undefined} className={cn("gallery-nav-tab", pathname === "/publicar" && "gallery-nav-tab-active")}>
                 <Upload className="h-5 w-5" /><span>Publicar</span>
               </Link>
-              <Link to="/configuracoes" aria-current={isActive("/configuracoes") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/configuracoes") && "gallery-nav-tab-active")}>
+              <Link preload="render" to="/configuracoes" aria-current={isActive("/configuracoes") ? "page" : undefined} className={cn("gallery-nav-tab", isActive("/configuracoes") && "gallery-nav-tab-active")}>
                 <User className="h-5 w-5" /><span>Você</span>
               </Link>
             </div>
-            <Link to="/pesquisa" aria-label="Pesquisa" className="gallery-search-button">
+            <Link preload="render" to="/pesquisa" aria-label="Pesquisa" className="gallery-search-button">
               <Search className="h-6 w-6" />
             </Link>
           </div>
@@ -111,7 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {NAV.map((item) => {
               const active = isActive(item.to);
               return (
-                <Link key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={cn(
+                <Link preload="render" key={item.to} to={item.to} aria-current={active ? "page" : undefined} className={cn(
                   "nav-item group flex flex-1 flex-col items-center gap-1 pt-3 pb-2.5 text-[11px] font-medium transition-colors duration-200",
                   active ? "text-primary" : "text-muted-foreground",
                 )}>
