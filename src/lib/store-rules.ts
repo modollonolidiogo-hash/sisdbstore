@@ -329,7 +329,7 @@ export function preferenceAttributeValue(value: string | boolean): string {
 export function normalizePreferences(raw: unknown): Preferences {
   const saved: Record<string, unknown> =
     raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : {};
-  const result: Record<string, string | boolean> = {};
+  const result: Record<string, unknown> = {};
   for (const option of OPTION_LIST) {
     const value = saved[option.id];
     if (option.kind === "toggle") {
