@@ -1,10 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { Bookmark, ChevronRight } from "lucide-react";
 
 import { AppIcon } from "@/components/store/AppIcon";
 import { AdminRemoveApp, DeleteOwnApp } from "@/components/store/RemoveApp";
 import { StarRating } from "@/components/store/StarRating";
 import { useMe } from "@/hooks/use-me";
+import { toggleSavedApp, useSavedApps } from "@/hooks/use-saved-apps";
 import type { RatedApp } from "@/lib/store";
 import { removalMode } from "@/lib/store-rules";
 
@@ -15,6 +16,8 @@ export function AppRow({ app, viewer }: Props) {
     ? removalMode({ isOwner: app.created_by === viewer.id, isAdmin: viewer.isAdmin })
     : "none";
   const { showRatings, showDownloads, showDeveloper, showVersion } = useMe().preferences;
+  const { isSaved } = useSavedApps();
+  const saved = isSaved(app.id);
   const details: string[] = [];
   if (showRatings && app.rating_count) {
     details.push(`${app.rating_count} ${app.rating_count === 1 ? "avaliação" : "avaliações"}`);
@@ -55,6 +58,9 @@ export function AppRow({ app, viewer }: Props) {
         </div>
         <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
       </Link>
+      <button type="button" onClick={() => toggleSavedApp(app.id)} aria-label={saved ? `Remover ${app.name} dos salvos` : `Salvar ${app.name}`} aria-pressed={saved} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary" title={saved ? "Remover dos salvos" : "Salvar para depois"}>
+        <Bookmark className={`h-5 w-5 ${saved ? "fill-primary text-primary" : ""}`} />
+      </button>
       {mode === "owner" && <DeleteOwnApp app={app} compact />}
       {mode === "admin" && <AdminRemoveApp app={app} compact />}
     </div>
