@@ -79,8 +79,7 @@
   --font-sans: var(--app-font);
 }
 
-.dark,
-:root {
+.dark {
   color-scheme: dark;
   --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;
   --app-heading-font: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
@@ -123,6 +122,51 @@
   --google-border: oklch(0.65 0.005 160);
   --google-foreground: oklch(0.91 0 0);
   --shadow-neon: 0 0 10px color-mix(in oklab, var(--primary) 80%, transparent);
+}
+
+/* Tema claro: tokens completos para a loja inteira, não apenas o fundo. */
+:root:not(.dark) {
+  color-scheme: light;
+  --app-font: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --app-heading-font: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --star: var(--primary);
+  --radius: 0.9rem;
+  --background: oklch(0.985 0 0);
+  --foreground: oklch(0.19 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.19 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.19 0 0);
+  --primary: oklch(0.58 0.22 145);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0 0);
+  --secondary-foreground: oklch(0.22 0 0);
+  --muted: oklch(0.95 0 0);
+  --muted-foreground: oklch(0.46 0 0);
+  --accent: oklch(0.93 0 0);
+  --accent-foreground: oklch(0.2 0 0);
+  --destructive: oklch(0.58 0.23 27);
+  --destructive-foreground: oklch(0.99 0 0);
+  --border: oklch(0.88 0 0);
+  --input: oklch(0.86 0 0);
+  --ring: oklch(0.58 0.22 145);
+  --chart-1: oklch(0.58 0.22 145);
+  --chart-2: oklch(0.62 0.15 165);
+  --chart-3: oklch(0.68 0.17 80);
+  --chart-4: oklch(0.62 0.15 235);
+  --chart-5: oklch(0.62 0.2 310);
+  --sidebar: oklch(0.97 0 0);
+  --sidebar-foreground: oklch(0.2 0 0);
+  --sidebar-primary: oklch(0.58 0.22 145);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.93 0 0);
+  --sidebar-accent-foreground: oklch(0.2 0 0);
+  --sidebar-border: oklch(0.88 0 0);
+  --sidebar-ring: oklch(0.58 0.22 145);
+  --google-bg: oklch(1 0 0);
+  --google-border: oklch(0.8 0 0);
+  --google-foreground: oklch(0.2 0 0);
+  --shadow-neon: 0 0 10px color-mix(in oklab, var(--primary) 25%, transparent);
 }
 
 @layer base {
