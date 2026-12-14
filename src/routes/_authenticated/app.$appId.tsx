@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, Download, History, MessageSquare, Plus, Star } from "lucide-react";
+import { ArrowLeft, Bookmark, Download, History, MessageSquare, Plus, Share2, Star } from "lucide-react";
 
 import { AppIcon } from "@/components/store/AppIcon";
 import { NewVersionDialog } from "@/components/store/NewVersionDialog";
@@ -8,9 +8,11 @@ import { EmptyState, PageError, PageNotFound } from "@/components/store/RouteSta
 import { StarRating } from "@/components/store/StarRating";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
+import { toggleSavedApp, useSavedApps } from "@/hooks/use-saved-apps";
 import { supabase } from "@/integrations/supabase/client";
 import { appDetailQuery, averageOf, formatDate, initialOf } from "@/lib/store";
 import { cn } from "@/lib/utils";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/app/$appId")({
   head: () => ({
@@ -33,6 +35,7 @@ export const Route = createFileRoute("/_authenticated/app/$appId")({
 function AppPage() {
   const { appId } = Route.useParams();
   const me = useMe();
+  const { isSaved } = useSavedApps();
   const { data } = useSuspenseQuery(appDetailQuery(appId));
   const { app, versions, reviews, names } = data;
   if (!app) return <EmptyState message="Este app não existe mais." />;
@@ -43,6 +46,20 @@ function AppPage() {
   ];
   const rating = averageOf(reviews);
   const isOwner = app.created_by === me.id;
+  const saved = isSaved(app.id);
+  async function shareApp() {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: app.name, text: `Confira ${app.name} na Sisdb Store`, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        toast.success("Link do aplicativo copiado!");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== "AbortError") toast.error("Não foi possível compartilhar o link.");
+    }
+  }
   const ownerId = app.created_by ?? app.legacy_owner_id;
   const developer = (app.created_by && names[app.created_by]) || app.developer || "Desenvolvedor";
 
@@ -117,6 +134,15 @@ function AppPage() {
           Baixar
         </a>
         <p className="text-center text-[11px] text-muted-foreground">Download pelo MediaFire</p>
+        <div className="grid grid-cols-2 gap-2">
+          <Button type="button" variant="outline" className="rounded-full" onClick={() => toggleSavedApp(app.id)} aria-pressed={saved}>
+            <Bookmark className={`mr-2 h-4 w-4 ${saved ? "fill-primary text-primary" : ""}`} />
+            {saved ? "Salvo" : "Salvar"}
+          </Button>
+          <Button type="button" variant="outline" className="rounded-full" onClick={() => void shareApp()}>
+            <Share2 className="mr-2 h-4 w-4" />Compartilhar
+          </Button>
+        </div>
         {isOwner && (
           <div className="flex justify-center pt-1">
             <NewVersionDialog
