@@ -63,8 +63,20 @@ function Home() {
     return [...apps].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }, [apps, sort, order]);
 
+  const customHome = prefs.homeLayout.length > 0;
+
   return (
     <div className="space-y-4">
+      {customHome ? prefs.homeLayout.map((block) => {
+        if (block.type === "heading") return <h2 key={block.id} className="px-1 pt-2 font-heading text-lg font-bold">{block.title}</h2>;
+        if (block.type === "text") return <section key={block.id} className="card-surface p-4"><h2 className="font-heading font-semibold">{block.title}</h2><p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{block.content}</p></section>;
+        if (block.type === "featured") return featured ? <section key={block.id} className="space-y-2"><h2 className="px-1 font-heading text-lg font-semibold">{block.title}</h2><FeaturedApp app={featured} /></section> : null;
+        if (block.type === "new") return <AppCarousel key={block.id} title={block.title || "Novos apps"} apps={apps.slice(0, 20)} eager />;
+        if (block.type === "apps") return <section key={block.id} className="space-y-1"><h2 className="px-1 font-heading text-lg font-semibold">{block.title || "Todos os aplicativos"}</h2>{suggestions.length ? suggestions.map((app) => <AppRow key={app.id} app={app} viewer={me} />) : <p className="p-4 text-sm text-muted-foreground">Ainda não há aplicativos publicados.</p>}</section>;
+        if (block.type === "button") return <Link key={block.id} to={block.target ?? "/pesquisa"} className="flex min-h-12 items-center justify-center rounded-full bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground">{block.title || "Abrir"}</Link>;
+        if (block.type === "spacer") return <div key={block.id} aria-hidden className="h-8" />;
+        return null;
+      }) : <>
       {featured && prefs.showFeatured && <FeaturedApp app={featured} />}
       {prefs.showNewApps && <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />}
       {prefs.showMostUsed && <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />}
@@ -132,6 +144,7 @@ function Home() {
           </div>
         )}
       </section>
+      </>}
     </div>
   );
 }
