@@ -475,9 +475,15 @@ html[data-accent] {
   --sidebar-ring: var(--primary);
   --chart-1: var(--primary);
 }
-html[data-accent] :is(button.bg-primary, a.bg-primary, .store-button, .download-button) {
+html[data-accent] :is(button.bg-primary, a.bg-primary, .download-button) {
   background-color: var(--primary);
   border-color: var(--primary);
+}
+
+/* Botões verdes usam texto escuro de alto contraste; botões ghost não viram verdes. */
+html :is(button, a, [role="button"]).bg-primary,
+html :is(button, a, [role="button"]).bg-primary :is(span, svg) {
+  color: var(--primary-foreground) !important;
 }
 html[data-accent] :is(button.text-primary, a.text-primary, .nav-item[aria-current="page"], .gallery-nav-tab-active) {
   color: var(--primary);
