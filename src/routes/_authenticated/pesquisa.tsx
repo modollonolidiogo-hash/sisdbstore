@@ -81,8 +81,11 @@ function SearchPage() {
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((value) => !value)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${savedOnly ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground"}`}>
+      <div className="flex flex-wrap items-center gap-2" aria-label="Onde pesquisar">
+        <button type="button" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${!savedOnly ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground"}`}>
+          Todos os apps
+        </button>
+        <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${savedOnly ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground"}`}>
           <Bookmark className="h-3.5 w-3.5" />Só os salvos
         </button>
       </div>
