@@ -292,6 +292,14 @@ export const PREFERENCE_OPTIONS = [
 ] as const;
 
 type Declared = (typeof PREFERENCE_OPTIONS)[number];
+export type HomeBlockType = "heading" | "text" | "apps" | "new" | "featured" | "button" | "spacer";
+export type HomeBlock = {
+  id: string;
+  type: HomeBlockType;
+  title: string;
+  content?: string;
+  target?: "/pesquisa" | "/publicar" | "/configuracoes" | "/ajustes";
+};
 export type Preferences = {
   [Option in Declared as Option["id"]]: Option extends {
     kind: "choice";
@@ -299,7 +307,7 @@ export type Preferences = {
   }
     ? Value
     : boolean;
-};
+} & { homeLayout: HomeBlock[] };
 export type AccentId = Preferences["accent"];
 export type TextSizeId = Preferences["textSize"];
 
@@ -331,6 +339,15 @@ export function normalizePreferences(raw: unknown): Preferences {
           : option.default;
     }
   }
+  const rawLayout = saved["homeLayout"];
+  result["homeLayout"] = Array.isArray(rawLayout)
+    ? rawLayout.filter((block): block is HomeBlock =>
+        Boolean(block && typeof block === "object" &&
+          typeof (block as HomeBlock).id === "string" &&
+          ["heading", "text", "apps", "new", "featured", "button", "spacer"].includes((block as HomeBlock).type) &&
+          typeof (block as HomeBlock).title === "string"),
+      ).slice(0, 30)
+    : [];
   return result as unknown as Preferences;
 }
 
