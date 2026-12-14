@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { PackageOpen, Upload } from "lucide-react";
+import { Bookmark, PackageOpen, Upload } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppCarousel } from "@/components/store/AppCarousel";
@@ -10,6 +10,7 @@ import { FeaturedApp } from "@/components/store/FeaturedApp";
 import { PageError, PageNotFound } from "@/components/store/RouteStates";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
+import { useSavedApps } from "@/hooks/use-saved-apps";
 import { appsQuery } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -41,6 +42,8 @@ function Home() {
   const me = useMe();
   const { data: apps } = useSuspenseQuery(appsQuery);
   const prefs = me.preferences;
+  const { ids: savedIds } = useSavedApps();
+  const savedApps = useMemo(() => apps.filter((app) => savedIds.includes(app.id)), [apps, savedIds]);
   const [sort, setSort] = useState<SortId>(prefs.defaultSort);
 
   // One shuffle per visit, so the list does not jump while the person reads it.
@@ -65,6 +68,18 @@ function Home() {
       {featured && prefs.showFeatured && <FeaturedApp app={featured} />}
       {prefs.showNewApps && <AppCarousel title="Novos apps" apps={apps.slice(0, 20)} eager />}
       {prefs.showMostUsed && <AppChart title="Mais usados" apps={mostUsed.slice(0, 9)} />}
+
+      {savedApps.length > 0 && (
+        <section className="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-3">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <h2 className="flex items-center gap-2 font-heading text-base font-semibold"><Bookmark className="h-4 w-4 text-primary" />Salvos para depois</h2>
+            <span className="text-xs text-muted-foreground">{savedApps.length} {savedApps.length === 1 ? "app" : "apps"}</span>
+          </div>
+          <div className={cn(prefs.showDividers && "divide-y divide-border/60")}>
+            {savedApps.map((app) => <AppRow key={`saved-${app.id}`} app={app} viewer={me} />)}
+          </div>
+        </section>
+      )}
 
       <div
         className={cn(
