@@ -1,11 +1,12 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
+import { Bookmark, Search, X } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { AppRow } from "@/components/store/AppRow";
 import { PageError, PageNotFound } from "@/components/store/RouteStates";
 import { appsQuery } from "@/lib/store";
+import { useSavedApps } from "@/hooks/use-saved-apps";
 
 export const Route = createFileRoute("/_authenticated/pesquisa")({
   head: () => ({
@@ -40,21 +41,21 @@ function SearchPage() {
   const { data: apps } = useSuspenseQuery(appsQuery);
   const [term, setTerm] = useState("");
   const [sort, setSort] = useState<SortId>("recentes");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const { ids: savedIds } = useSavedApps();
   const results = useMemo(() => {
     const wanted = normalize(term.trim());
-    const filtered = wanted
-      ? apps.filter((app) =>
-          [app.name, app.developer, app.description ?? ""].some((value) =>
-            normalize(value).includes(wanted),
-          ),
-        )
-      : [...apps];
+    const filtered = apps.filter((app) => {
+      const matchesTerm = !wanted || [app.name, app.developer, app.description ?? ""].some((value) => normalize(value).includes(wanted));
+      const matchesSaved = !savedOnly || savedIds.includes(app.id);
+      return matchesTerm && matchesSaved;
+    });
 
     if (sort === "downloads") filtered.sort((a, b) => b.downloads - a.downloads);
     if (sort === "avaliados") filtered.sort((a, b) => b.rating - a.rating || b.rating_count - a.rating_count);
     if (sort === "az") filtered.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     return filtered;
-  }, [apps, term, sort]);
+  }, [apps, term, sort, savedOnly, savedIds]);
 
   return (
     <div className="space-y-4">
@@ -80,6 +81,11 @@ function SearchPage() {
         )}
       </div>
 
+      <div className="flex flex-wrap items-center gap-2">
+        <button type="button" aria-pressed={savedOnly} onClick={() => setSavedOnly((value) => !value)} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${savedOnly ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground"}`}>
+          <Bookmark className="h-3.5 w-3.5" />Só os salvos
+        </button>
+      </div>
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Ordenar resultados">
         {SORTS.map((item) => (
           <button
@@ -97,7 +103,7 @@ function SearchPage() {
       <p className="px-1 text-xs text-muted-foreground" aria-live="polite">
         {term.trim()
           ? `${results.length} ${results.length === 1 ? "resultado" : "resultados"} para "${term.trim()}"`
-          : `${results.length} ${results.length === 1 ? "app disponível" : "apps disponíveis"}`}
+          : `${results.length} ${results.length === 1 ? "app disponível" : "apps disponíveis"}`}{savedOnly ? " · Favoritos" : ""}
       </p>
       {results.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border px-4 py-14 text-center">
