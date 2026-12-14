@@ -245,6 +245,18 @@ function AdjustPage() {
               <span className="flex items-center gap-3"><Info className="h-5 w-5 text-primary" /><span><span className="block text-sm font-medium">Sobre a loja</span><span className="block text-xs text-muted-foreground">Versão e restaurar aparência</span></span></span>
               <ChevronRight className="h-4 w-4 text-muted-foreground" />
             </Link>
+          <Panel title="Tema do aplicativo" hint="No padrão do dispositivo, a loja acompanha automaticamente o modo claro ou escuro do seu celular.">
+            <div className="grid grid-cols-3 gap-2">
+              {([{ id: "system", label: "Padrão do dispositivo" }, { id: "light", label: "Claro" }, { id: "dark", label: "Escuro" }] as const).map((theme) => (
+                <button key={theme.id} type="button" aria-pressed={prefs.themeMode === theme.id}
+                  onClick={() => change({ themeMode: theme.id })}
+                  className={`min-h-12 rounded-xl border px-2 py-2 text-xs font-semibold transition-colors ${prefs.themeMode === theme.id ? "border-primary bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground hover:text-foreground"}`}>
+                  {theme.label}
+                  {prefs.themeMode === theme.id && <span className="mt-1 block text-[10px]">✓ Ativo</span>}
+                </button>
+              ))}
+            </div>
+          </Panel>
           </div>
         </>
       )}
