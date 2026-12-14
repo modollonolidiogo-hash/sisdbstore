@@ -295,7 +295,7 @@ function AdjustPage() {
         </div>
       )}
 
-      {isEditor && <HomeEditor initial={prefs.homeLayout} onSave={(homeLayout) => save.mutate({ ...prefs, homeLayout }, { onSuccess: () => toast.success("Sua tela inicial foi salva!") })} />}
+      {isEditor && <HomeEditor initial={prefs.homeLayout} enabled={prefs.customHomeEnabled} onSave={(homeLayout) => save.mutate({ ...prefs, homeLayout, customHomeEnabled: true }, { onSuccess: () => toast.success("Sua tela inicial foi salva!") })} onReset={() => save.mutate({ ...prefs, homeLayout: [], customHomeEnabled: false }, { onSuccess: () => toast.success("Tela inicial original restaurada!") })} />}
       {isAccount && <AccountSection />}
       {isAbout && (
         <>
@@ -332,10 +332,12 @@ const BLOCK_TEMPLATES: { type: HomeBlockType; title: string; content?: string; t
   { type: "apps", title: "Todos os aplicativos" },
   { type: "button", title: "Explorar aplicativos", target: "/pesquisa" },
   { type: "spacer", title: "Espaço" },
+  { type: "saved", title: "Aplicativos salvos" },
+  { type: "welcome", title: "Boas-vindas", content: "Bem-vindo de volta," },
 ];
 
-function HomeEditor({ initial, onSave }: { initial: HomeBlock[]; onSave: (blocks: HomeBlock[]) => void }) {
-  const [blocks, setBlocks] = useState<HomeBlock[]>(() => initial.length ? initial : [
+function HomeEditor({ initial, enabled, onSave, onReset }: { initial: HomeBlock[]; enabled: boolean; onSave: (blocks: HomeBlock[]) => void; onReset: () => void }) {
+  const [blocks, setBlocks] = useState<HomeBlock[]>(() => enabled ? initial : [
     { id: crypto.randomUUID(), type: "featured", title: "Em destaque" },
     { id: crypto.randomUUID(), type: "new", title: "Novos apps" },
     { id: crypto.randomUUID(), type: "apps", title: "Sugestões para você" },
@@ -398,8 +400,9 @@ function HomeEditor({ initial, onSave }: { initial: HomeBlock[]; onSave: (blocks
           {blocks.length === 0 && <p className="py-8 text-center text-sm text-muted-foreground">Sua tela está vazia. Adicione um bloco acima.</p>}
         </div>
       </Panel>
-      <div className="flex gap-2">
-        <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => { update([]); }}>Limpar tudo</Button>
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={onReset}>Usar tela original</Button>
+        <Button type="button" variant="outline" className="flex-1 rounded-full" onClick={() => update([])}>Limpar blocos</Button>
         <Button type="button" className="flex-1 rounded-full" disabled={!dirty} onClick={() => onSave(blocks)}>Salvar tela inicial</Button>
       </div>
       <p className="text-center text-xs text-muted-foreground">As alterações só aparecem para sua conta depois de salvar. Você pode voltar aqui e editar quando quiser.</p>
