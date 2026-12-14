@@ -24,18 +24,37 @@ export const Route = createFileRoute("/_authenticated/pesquisa")({
   notFoundComponent: PageNotFound,
 });
 
+const SORTS = [
+  { id: "recentes", label: "Recentes" },
+  { id: "downloads", label: "Mais baixados" },
+  { id: "avaliados", label: "Melhor avaliados" },
+  { id: "az", label: "A-Z" },
+] as const;
+type SortId = (typeof SORTS)[number]["id"];
+
+function normalize(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("pt-BR");
+}
+
 function SearchPage() {
   const { data: apps } = useSuspenseQuery(appsQuery);
   const [term, setTerm] = useState("");
+  const [sort, setSort] = useState<SortId>("recentes");
   const results = useMemo(() => {
-    const wanted = term.trim().toLowerCase();
-    if (!wanted) return apps;
-    return apps.filter((app) =>
-      [app.name, app.developer, app.description].some((text) =>
-        text.toLowerCase().includes(wanted),
-      ),
-    );
-  }, [apps, term]);
+    const wanted = normalize(term.trim());
+    const filtered = wanted
+      ? apps.filter((app) =>
+          [app.name, app.developer, app.description ?? ""].some((value) =>
+            normalize(value).includes(wanted),
+          ),
+        )
+      : [...apps];
+
+    if (sort === "downloads") filtered.sort((a, b) => b.downloads - a.downloads);
+    if (sort === "avaliados") filtered.sort((a, b) => b.rating - a.rating || b.rating_count - a.rating_count);
+    if (sort === "az") filtered.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+    return filtered;
+  }, [apps, term, sort]);
 
   return (
     <div className="space-y-4">
@@ -60,13 +79,32 @@ function SearchPage() {
           </button>
         )}
       </div>
-      <p className="px-1 text-xs text-muted-foreground">
+
+      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" aria-label="Ordenar resultados">
+        {SORTS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={sort === item.id}
+            onClick={() => setSort(item.id)}
+            className={`shrink-0 rounded-full border px-3 py-2 text-xs font-medium transition-colors ${sort === item.id ? "border-primary/50 bg-primary/15 text-primary" : "border-border bg-secondary/40 text-muted-foreground"}`}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <p className="px-1 text-xs text-muted-foreground" aria-live="polite">
         {term.trim()
           ? `${results.length} ${results.length === 1 ? "resultado" : "resultados"} para "${term.trim()}"`
-          : "Todos os apps da loja"}
+          : `${results.length} ${results.length === 1 ? "app disponível" : "apps disponíveis"}`}
       </p>
       {results.length === 0 ? (
-        <p className="py-16 text-center text-sm text-muted-foreground">Nenhum app encontrado.</p>
+        <div className="rounded-2xl border border-dashed border-border px-4 py-14 text-center">
+          <Search className="mx-auto mb-3 h-7 w-7 text-muted-foreground" />
+          <p className="text-sm font-medium">Nenhum app encontrado.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Tente outro nome ou uma palavra diferente.</p>
+        </div>
       ) : (
         <div className="divide-y divide-border/60">
           {results.map((app) => (
