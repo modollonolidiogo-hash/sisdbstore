@@ -269,6 +269,8 @@ export const PREFERENCE_OPTIONS = [
     { id: "az", label: "A-Z" },
   ], "random"),
   toggle("inicio", "showAppCount", "Quantidade de apps", "O número de apps ao lado de “Sugestões para você”."),
+  toggle("inicio", "showSavedApps", "Mostrar apps salvos", "Exibe a seção com os aplicativos que você guardou para depois."),
+  toggle("inicio", "showWelcome", "Mensagem de boas-vindas", "Mostra uma saudação com seu nome no começo da tela inicial."),
   toggle("inicio", "showDividers", "Linhas entre os apps", "Uma linha separando cada app da lista."),
 
   // Listas de apps
