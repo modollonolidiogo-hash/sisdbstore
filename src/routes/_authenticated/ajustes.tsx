@@ -371,7 +371,7 @@ function HomeEditor({ initial, enabled, onSave, onReset }: { initial: HomeBlock[
       <Panel title="Sua tela inicial" hint="Segure e arraste um bloco para mudar a ordem. No celular, também use as setas.">
         <div className="space-y-3">
           {blocks.map((block, index) => (
-            <div key={block.id} draggable onDragStart={() => setDragging(block.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
+            <div key={block.id} data-home-block={block.id} draggable onDragStart={() => setDragging(block.id)} onDragOver={(event) => event.preventDefault()} onDrop={() => {
               if (!dragging || dragging === block.id) return;
               const from = blocks.findIndex((item) => item.id === dragging);
               const to = blocks.findIndex((item) => item.id === block.id);
@@ -379,7 +379,30 @@ function HomeEditor({ initial, enabled, onSave, onReset }: { initial: HomeBlock[
             }} onDragEnd={() => setDragging(null)}
               className={`rounded-2xl border p-3 space-y-2 ${dragging === block.id ? "border-primary bg-primary/10 opacity-70" : "border-border bg-secondary/20"}`}>
               <div className="flex items-center gap-2">
-                <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-muted-foreground" />
+                <div
+                  className="touch-none cursor-grab rounded-lg p-1 active:cursor-grabbing"
+                  role="button"
+                  aria-label={`Arrastar bloco ${index + 1}`}
+                  onTouchStart={() => setDragging(block.id)}
+                  onTouchMove={(event) => {
+                    if (!dragging) return;
+                    event.preventDefault();
+                    const touch = event.touches[0];
+                    if (!touch) return;
+                    const target = event.currentTarget.ownerDocument
+                      .elementFromPoint(touch.clientX, touch.clientY)
+                      ?.closest<HTMLElement>("[data-home-block]");
+                    const targetId = target?.dataset.homeBlock;
+                    if (!targetId || targetId === dragging) return;
+                    const from = blocks.findIndex((item) => item.id === dragging);
+                    const to = blocks.findIndex((item) => item.id === targetId);
+                    if (from >= 0 && to >= 0) move(from, to);
+                  }}
+                  onTouchEnd={() => setDragging(null)}
+                  onTouchCancel={() => setDragging(null)}
+                >
+                  <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
+                </div>
                 <span className="min-w-0 flex-1 text-xs font-semibold text-primary">{typeLabel(block.type)} · Bloco {index + 1}</span>
                 <button type="button" aria-label="Mover para cima" disabled={index === 0} onClick={() => move(index, index - 1)} className="rounded-lg p-1.5 hover:bg-secondary disabled:opacity-30"><ArrowUp className="h-4 w-4" /></button>
                 <button type="button" aria-label="Mover para baixo" disabled={index === blocks.length - 1} onClick={() => move(index, index + 1)} className="rounded-lg p-1.5 hover:bg-secondary disabled:opacity-30"><ArrowDown className="h-4 w-4" /></button>
