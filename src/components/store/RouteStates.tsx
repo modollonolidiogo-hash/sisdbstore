@@ -12,9 +12,12 @@ export function PageError({ error, reset }: ErrorComponentProps) {
       <Button
         variant="outline"
         className="rounded-full"
-        onClick={() => {
-          void router.invalidate();
-          reset();
+        onClick={async () => {
+          try {
+            await router.invalidate();
+          } finally {
+            reset();
+          }
         }}
       >
         Tentar de novo
