@@ -227,7 +227,7 @@
   --shadow-neon: 0 0 10px color-mix(in oklab, var(--primary) 80%, transparent);
 }
 
-html[data-black-background="on"] {
+html.dark[data-black-background="on"] {
   --background: oklch(0 0 0);
   --card: oklch(0.13 0 0);
   --popover: oklch(0.1 0 0);
@@ -238,12 +238,12 @@ html[data-black-background="on"] {
   --input: oklch(0.24 0 0);
   --sidebar: oklch(0 0 0);
 }
-html[data-tinted-background="on"] {
+html.dark[data-tinted-background="on"] {
   --background: color-mix(in oklab, var(--primary) 8%, oklch(0.18 0 0));
   --card: color-mix(in oklab, var(--primary) 10%, oklch(0.225 0 0));
   --secondary: color-mix(in oklab, var(--primary) 10%, oklch(0.235 0 0));
 }
-html[data-tinted-background="on"][data-black-background="on"] {
+html.dark[data-tinted-background="on"][data-black-background="on"] {
   --background: color-mix(in oklab, var(--primary) 6%, oklch(0 0 0));
   --card: color-mix(in oklab, var(--primary) 9%, oklch(0.13 0 0));
   --secondary: color-mix(in oklab, var(--primary) 9%, oklch(0.17 0 0));
