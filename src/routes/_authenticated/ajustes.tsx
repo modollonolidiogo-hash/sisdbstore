@@ -140,6 +140,7 @@ function AdjustPage() {
   const prefs = me.preferences;
 
   const save = useMutation({
+    scope: { id: `profile-preferences-${me.id}` },
     mutationFn: async (next: Preferences) => {
       const { data, error } = await supabase
         .from("profiles")
@@ -298,8 +299,9 @@ function AdjustPage() {
               variant="outline"
               className="w-full rounded-full"
               onClick={() => {
-                save.mutate(DEFAULT_PREFERENCES);
-                toast.success("Personalização padrão restaurada");
+                save.mutate(DEFAULT_PREFERENCES, {
+                  onSuccess: () => toast.success("Personalização padrão restaurada"),
+                });
               }}
             >
               <RotateCcw className="mr-1 h-4 w-4" />
