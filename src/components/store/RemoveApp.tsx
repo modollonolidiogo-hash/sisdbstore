@@ -161,9 +161,9 @@ export function AdminRemoveApp({ app, compact = false }: Props) {
             variant="ghost"
             size="icon"
             aria-label={`Remover ${app.name}`}
-            className="shrink-0 rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+            className="shrink-0 rounded-full !bg-transparent text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className="h-4 w-4 text-destructive" />
           </Button>
         ) : (
           <Button
@@ -171,7 +171,7 @@ export function AdminRemoveApp({ app, compact = false }: Props) {
             size="sm"
             className="shrink-0 rounded-full text-destructive hover:bg-destructive/10 hover:text-destructive"
           >
-            <Trash2 className="mr-1 h-4 w-4" />
+            <Trash2 className="mr-1 h-4 w-4 text-destructive" />
             Remover
           </Button>
         )}
