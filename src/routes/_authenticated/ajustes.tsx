@@ -188,12 +188,12 @@ function AdjustPage() {
         <div className="min-w-0">
           <p className="text-xs text-muted-foreground">Personalização</p>
           <h1 className="truncate font-heading text-2xl font-bold">
-            {section?.title ?? (isAccount ? "Conta" : isAbout ? "Sobre a loja" : "Ajustes")}
+            {section?.title ?? (isEditor ? "Editor da tela inicial" : isAccount ? "Conta" : isAbout ? "Sobre a loja" : "Ajustes")}
           </h1>
         </div>
       </div>
 
-      {!section && !isAccount && !isAbout && (
+      {!section && !isAccount && !isAbout && !isEditor && (
         <>
           <Panel title="Sua loja, do seu jeito" hint={`${count} opções para mudar aparência, tamanhos, bordas, botões, textos e muito mais. As alterações são salvas na sua conta.`}>
             <div className="grid grid-cols-3 gap-2 text-center">
