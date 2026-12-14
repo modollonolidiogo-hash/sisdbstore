@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowLeft, ChevronRight, Image as ImageIcon, Images, Info, Plus, RotateCcw, Search, UserRound, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Image as ImageIcon, Images, Info, LayoutGrid, Plus, RotateCcw, Search, Upload, UserRound, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
