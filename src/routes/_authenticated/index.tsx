@@ -63,7 +63,7 @@ function Home() {
     return [...apps].sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0));
   }, [apps, sort, order]);
 
-  const customHome = prefs.homeLayout.length > 0;
+  const customHome = prefs.customHomeEnabled;
 
   return (
     <div className="space-y-4">
@@ -73,6 +73,8 @@ function Home() {
         if (block.type === "featured") return featured ? <section key={block.id} className="space-y-2"><h2 className="px-1 font-heading text-lg font-semibold">{block.title}</h2><FeaturedApp app={featured} /></section> : null;
         if (block.type === "new") return <AppCarousel key={block.id} title={block.title || "Novos apps"} apps={apps.slice(0, 20)} eager />;
         if (block.type === "apps") return <section key={block.id} className="space-y-1"><h2 className="px-1 font-heading text-lg font-semibold">{block.title || "Todos os aplicativos"}</h2>{suggestions.length ? suggestions.map((app) => <AppRow key={app.id} app={app} viewer={me} />) : <p className="p-4 text-sm text-muted-foreground">Ainda não há aplicativos publicados.</p>}</section>;
+        if (block.type === "saved") return savedApps.length > 0 ? <section key={block.id} className="space-y-2 rounded-2xl border border-primary/20 bg-primary/5 p-3"><h2 className="px-1 font-heading text-base font-semibold"><Bookmark className="mr-2 inline h-4 w-4 text-primary" />{block.title || "Apps salvos"}</h2>{savedApps.map((app) => <AppRow key={app.id} app={app} viewer={me} />)}</section> : null;
+        if (block.type === "welcome") return <div key={block.id} className="px-1"><p className="text-xs text-muted-foreground">{block.content || "Bem-vindo de volta,"}</p><h2 className="font-heading text-xl font-bold">{me.displayName} <span className="text-primary">👋</span></h2></div>;
         if (block.type === "button") return <Link key={block.id} to={block.target ?? "/pesquisa"} className="flex min-h-12 items-center justify-center rounded-full bg-primary px-4 py-3 text-center text-sm font-semibold text-primary-foreground">{block.title || "Abrir"}</Link>;
         if (block.type === "spacer") return <div key={block.id} aria-hidden className="h-8" />;
         return null;
