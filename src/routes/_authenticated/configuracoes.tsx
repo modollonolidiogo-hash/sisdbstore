@@ -11,7 +11,8 @@ import {
   Upload,
   UserRound,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { toast } from "sonner";
 
 import { AppIcon } from "@/components/store/AppIcon";
 import { EditAppDialog } from "@/components/store/EditAppDialog";
@@ -62,6 +63,7 @@ function SettingsPage() {
   const me = useMe();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [signingOut, setSigningOut] = useState(false);
   const { data: apps = [] } = useQuery(appsQuery);
   const mine = apps.filter((app) => app.created_by === me.id);
   const ratings = mine.reduce((sum, app) => sum + app.rating_count, 0);
@@ -72,10 +74,19 @@ function SettingsPage() {
   ];
 
   async function signOut() {
-    await queryClient.cancelQueries();
-    queryClient.clear();
-    await supabase.auth.signOut();
-    await navigate({ to: "/auth", replace: true });
+    if (signingOut) return;
+    setSigningOut(true);
+    try {
+      await queryClient.cancelQueries();
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+      queryClient.clear();
+      await navigate({ to: "/auth", replace: true });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível sair da conta. Tente novamente.");
+    } finally {
+      setSigningOut(false);
+    }
   }
 
   return (
