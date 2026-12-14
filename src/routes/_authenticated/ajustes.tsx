@@ -295,7 +295,7 @@ function AdjustPage() {
         </div>
       )}
 
-      {isEditor && <HomeEditor initial={prefs.homeLayout} onSave={(homeLayout) => save.mutate({ ...prefs, homeLayout })} />}
+      {isEditor && <HomeEditor initial={prefs.homeLayout} onSave={(homeLayout) => save.mutate({ ...prefs, homeLayout }, { onSuccess: () => toast.success("Sua tela inicial foi salva!") })} />}
       {isAccount && <AccountSection />}
       {isAbout && (
         <>
