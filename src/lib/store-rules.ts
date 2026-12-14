@@ -294,7 +294,7 @@ export const PREFERENCE_OPTIONS = [
 ] as const;
 
 type Declared = (typeof PREFERENCE_OPTIONS)[number];
-export type HomeBlockType = "heading" | "text" | "apps" | "new" | "featured" | "button" | "spacer";
+export type HomeBlockType = "heading" | "text" | "apps" | "new" | "featured" | "button" | "spacer" | "saved" | "welcome";
 export type HomeBlock = {
   id: string;
   type: HomeBlockType;
@@ -309,7 +309,7 @@ export type Preferences = {
   }
     ? Value
     : boolean;
-} & { homeLayout: HomeBlock[] };
+} & { homeLayout: HomeBlock[]; customHomeEnabled: boolean };
 export type AccentId = Preferences["accent"];
 export type TextSizeId = Preferences["textSize"];
 
@@ -346,10 +346,11 @@ export function normalizePreferences(raw: unknown): Preferences {
     ? rawLayout.filter((block): block is HomeBlock =>
         Boolean(block && typeof block === "object" &&
           typeof (block as HomeBlock).id === "string" &&
-          ["heading", "text", "apps", "new", "featured", "button", "spacer"].includes((block as HomeBlock).type) &&
+          ["heading", "text", "apps", "new", "featured", "button", "spacer", "saved", "welcome"].includes((block as HomeBlock).type) &&
           typeof (block as HomeBlock).title === "string"),
       ).slice(0, 30)
     : [];
+  result["customHomeEnabled"] = typeof saved["customHomeEnabled"] === "boolean" ? saved["customHomeEnabled"] : false;
   return result as unknown as Preferences;
 }
 
