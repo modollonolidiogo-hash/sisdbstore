@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
@@ -18,7 +19,7 @@ function ReviewPage() {
   const { appId } = Route.useParams();
   const me = useMe();
   const navigate = useNavigate();
-  const { data } = Route.useRouteContext ? { data: undefined } : { data: undefined };
+  const queryClient = useQueryClient();
   const [comment, setComment] = useState("");
   const [rating, setRating] = useState(5);
   const [saving, setSaving] = useState(false);
@@ -26,7 +27,7 @@ function ReviewPage() {
 
   // Load the current user's existing review before allowing an edit.
   const [existingId, setExistingId] = useState<string | null>(null);
-  useState(() => {
+  useEffect(() => {
     void supabase.from("reviews").select("id, comment, rating")
       .eq("app_id", appId).eq("created_by", me.id).maybeSingle()
       .then(({ data, error }) => {
@@ -50,6 +51,7 @@ function ReviewPage() {
         : await supabase.from("reviews").insert({ ...payload, app_id: appId, created_by: me.id });
       if (result.error) throw result.error;
       toast.success(existingId ? "Comentário atualizado!" : "Comentário publicado!");
+      await queryClient.invalidateQueries({ queryKey: ["apps"] });
       await navigate({ to: "/app/$appId", params: { appId } });
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível publicar o comentário.");
