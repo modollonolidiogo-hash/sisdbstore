@@ -1,4 +1,5 @@
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft, Bookmark, Download, History, MessageSquare, Plus, Share2, Star } from "lucide-react";
 
@@ -36,8 +37,17 @@ function AppPage() {
   const { appId } = Route.useParams();
   const me = useMe();
   const { isSaved } = useSavedApps();
+  const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(appDetailQuery(appId));
   const { app, versions, reviews, names } = data;
+  const myReview = reviews.find((review) => review.created_by === me.id) ?? null;
+  const [reviewText, setReviewText] = useState("");
+  const [reviewRating, setReviewRating] = useState(5);
+  const [savingReview, setSavingReview] = useState(false);
+  useEffect(() => {
+    setReviewText(myReview?.comment ?? "");
+    setReviewRating(myReview?.rating ?? 5);
+  }, [myReview?.id, myReview?.comment, myReview?.rating]);
   if (!app) return <EmptyState message="Este app não existe mais." />;
 
   const prefs = me.preferences;
@@ -47,6 +57,30 @@ function AppPage() {
   const rating = averageOf(reviews);
   const isOwner = app.created_by === me.id;
   const saved = isSaved(app.id);
+  async function saveReview() {
+    if (savingReview) return;
+    setSavingReview(true);
+    try {
+      const { data: existing, error: lookupError } = await supabase
+        .from("reviews")
+        .select("id")
+        .eq("app_id", app.id)
+        .eq("created_by", me.id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+      const payload = { comment: reviewText.trim(), rating: reviewRating, user_name: me.displayName };
+      const result = existing
+        ? await supabase.from("reviews").update(payload).eq("id", existing.id)
+        : await supabase.from("reviews").insert({ ...payload, app_id: app.id, created_by: me.id });
+      if (result.error) throw result.error;
+      await queryClient.invalidateQueries({ queryKey: ["apps"] });
+      toast.success(existing ? "Comentário atualizado!" : "Comentário enviado!");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível salvar sua avaliação.");
+    } finally {
+      setSavingReview(false);
+    }
+  }
   async function shareApp() {
     const url = window.location.href;
     try {
@@ -127,7 +161,16 @@ function AppPage() {
           href={app.download_url}
           target="_blank"
           rel="noreferrer"
-          onClick={() => void supabase.rpc("increment_downloads", { _app_id: app.id })}
+          onClick={() => {
+            void (async () => {
+              const { error } = await supabase.rpc("increment_downloads", { _app_id: app.id });
+              if (error) {
+                toast.error("Não foi possível atualizar a quantidade de downloads.");
+                return;
+              }
+              await queryClient.invalidateQueries({ queryKey: ["apps"] });
+            })();
+          }}
           className="download-button flex h-12 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-[background-color,transform] duration-150 hover:bg-primary/90 active:scale-[0.97]"
         >
           <Download className="h-4 w-4" />
@@ -225,6 +268,42 @@ function AppPage() {
             </div>
           </div>
         )}
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold">{myReview ? "Editar seu comentário" : "Deixe sua avaliação"}</h3>
+            {myReview && <span className="text-xs text-muted-foreground">Você já avaliou este app</span>}
+          </div>
+          <label className="block text-xs font-medium text-muted-foreground" htmlFor="review-rating">Sua nota (meias estrelas também)</label>
+          <div className="flex flex-wrap items-center gap-1">
+            {Array.from({ length: 10 }, (_, index) => (index + 1) / 2).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-label={`${value} estrelas`}
+                aria-pressed={reviewRating === value}
+                onClick={() => setReviewRating(value)}
+                className={cn("rounded-lg p-1 transition-transform active:scale-90", reviewRating === value ? "bg-primary/15 ring-1 ring-primary" : "hover:bg-secondary")}
+              >
+                <span className="text-xs font-medium">{value}</span>
+              </button>
+            ))}
+          </div>
+          <div className="flex items-center gap-2">
+            <StarRating value={reviewRating} size="lg" />
+            <span className="text-sm font-semibold">{reviewRating.toFixed(1).replace(".", ",")} / 5</span>
+          </div>
+          <textarea
+            value={reviewText}
+            onChange={(event) => setReviewText(event.target.value)}
+            maxLength={1000}
+            rows={3}
+            placeholder="Conte o que achou deste aplicativo..."
+            className="w-full resize-y rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
+          />
+          <Button type="button" className="w-full rounded-full" onClick={() => void saveReview()} disabled={savingReview}>
+            {savingReview ? "Salvando..." : myReview ? "Editar comentário" : "Enviar comentário"}
+          </Button>
+        </div>
         {!prefs.showComments ? null : reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
