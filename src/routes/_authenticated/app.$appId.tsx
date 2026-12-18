@@ -268,42 +268,13 @@ function AppPage() {
             </div>
           </div>
         )}
-        <div className="space-y-3 rounded-2xl border border-border bg-card p-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="text-sm font-semibold">{myReview ? "Editar seu comentário" : "Deixe sua avaliação"}</h3>
-            {myReview && <span className="text-xs text-muted-foreground">Você já avaliou este app</span>}
-          </div>
-          <label className="block text-xs font-medium text-muted-foreground" htmlFor="review-rating">Sua nota (meias estrelas também)</label>
-          <div className="flex flex-wrap items-center gap-1">
-            {Array.from({ length: 10 }, (_, index) => (index + 1) / 2).map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={`${value} estrelas`}
-                aria-pressed={reviewRating === value}
-                onClick={() => setReviewRating(value)}
-                className={cn("rounded-lg p-1 transition-transform active:scale-90", reviewRating === value ? "bg-primary/15 ring-1 ring-primary" : "hover:bg-secondary")}
-              >
-                <span className="text-xs font-medium">{value}</span>
-              </button>
-            ))}
-          </div>
-          <div className="flex items-center gap-2">
-            <StarRating value={reviewRating} size="lg" />
-            <span className="text-sm font-semibold">{reviewRating.toFixed(1).replace(".", ",")} / 5</span>
-          </div>
-          <textarea
-            value={reviewText}
-            onChange={(event) => setReviewText(event.target.value)}
-            maxLength={1000}
-            rows={3}
-            placeholder="Conte o que achou deste aplicativo..."
-            className="w-full resize-y rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-primary"
-          />
-          <Button type="button" className="w-full rounded-full" onClick={() => void saveReview()} disabled={savingReview}>
-            {savingReview ? "Salvando..." : myReview ? "Editar comentário" : "Enviar comentário"}
-          </Button>
-        </div>
+        <Link
+          to="/app/$appId/review"
+          params={{ appId: app.id }}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+        >
+          {myReview ? "Editar comentário" : "Escrever comentário"}
+        </Link>
         {!prefs.showComments ? null : reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
