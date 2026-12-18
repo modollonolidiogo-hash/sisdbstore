@@ -61,7 +61,7 @@ const AuthenticatedAppAppIdRoute = AuthenticatedAppAppIdRouteImport.update({
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAppAppIdReviewRoute = AuthenticatedAppAppIdReviewRouteImport.update({
-  id: '/app/$appId/review',
+  id: '/_authenticated/app/$appId/review',
   path: '/app/$appId/review',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
@@ -81,7 +81,6 @@ export interface FileRoutesByFullPath {
   '/publicar': typeof AuthenticatedPublicarRoute
   '/app/$appId': typeof AuthenticatedAppAppIdRoute
   '/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
-  '/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
   '/perfil/$userId': typeof AuthenticatedPerfilUserIdRoute
 }
 export interface FileRoutesByTo {
@@ -92,6 +91,7 @@ export interface FileRoutesByTo {
   '/publicar': typeof AuthenticatedPublicarRoute
   '/': typeof AuthenticatedIndexRoute
   '/app/$appId': typeof AuthenticatedAppAppIdRoute
+  '/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
   '/perfil/$userId': typeof AuthenticatedPerfilUserIdRoute
 }
 export interface FileRoutesById {
