@@ -17,6 +17,7 @@ import { Route as AuthenticatedConfiguracoesRouteImport } from './routes/_authen
 import { Route as AuthenticatedPesquisaRouteImport } from './routes/_authenticated/pesquisa'
 import { Route as AuthenticatedPublicarRouteImport } from './routes/_authenticated/publicar'
 import { Route as AuthenticatedAppAppIdRouteImport } from './routes/_authenticated/app.$appId'
+import { Route as AuthenticatedAppAppIdReviewRouteImport } from './routes/_authenticated/app.$appId.review'
 import { Route as AuthenticatedPerfilUserIdRouteImport } from './routes/_authenticated/perfil.$userId'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
@@ -59,6 +60,11 @@ const AuthenticatedAppAppIdRoute = AuthenticatedAppAppIdRouteImport.update({
   path: '/app/$appId',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAppAppIdReviewRoute = AuthenticatedAppAppIdReviewRouteImport.update({
+  id: '/app/$appId/review',
+  path: '/app/$appId/review',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPerfilUserIdRoute =
   AuthenticatedPerfilUserIdRouteImport.update({
     id: '/perfil/$userId',
@@ -74,6 +80,8 @@ export interface FileRoutesByFullPath {
   '/pesquisa': typeof AuthenticatedPesquisaRoute
   '/publicar': typeof AuthenticatedPublicarRoute
   '/app/$appId': typeof AuthenticatedAppAppIdRoute
+  '/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
+  '/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
   '/perfil/$userId': typeof AuthenticatedPerfilUserIdRoute
 }
 export interface FileRoutesByTo {
@@ -108,6 +116,7 @@ export interface FileRouteTypes {
     | '/pesquisa'
     | '/publicar'
     | '/app/$appId'
+    | '/app/$appId/review'
     | '/perfil/$userId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -129,6 +138,7 @@ export interface FileRouteTypes {
     | '/_authenticated/publicar'
     | '/_authenticated/'
     | '/_authenticated/app/$appId'
+    | '/_authenticated/app/$appId/review'
     | '/_authenticated/perfil/$userId'
   fileRoutesById: FileRoutesById
 }
@@ -195,6 +205,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAppAppIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/app/$appId/review': {
+      id: '/_authenticated/app/$appId/review'
+      path: '/app/$appId/review'
+      fullPath: '/app/$appId/review'
+      preLoaderRoute: typeof AuthenticatedAppAppIdReviewRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/perfil/$userId': {
       id: '/_authenticated/perfil/$userId'
       path: '/perfil/$userId'
@@ -212,6 +229,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPublicarRoute: typeof AuthenticatedPublicarRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedAppAppIdRoute: typeof AuthenticatedAppAppIdRoute
+  AuthenticatedAppAppIdReviewRoute: typeof AuthenticatedAppAppIdReviewRoute
   AuthenticatedPerfilUserIdRoute: typeof AuthenticatedPerfilUserIdRoute
 }
 
@@ -222,6 +240,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPublicarRoute: AuthenticatedPublicarRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedAppAppIdRoute: AuthenticatedAppAppIdRoute,
+  AuthenticatedAppAppIdReviewRoute: AuthenticatedAppAppIdReviewRoute,
   AuthenticatedPerfilUserIdRoute: AuthenticatedPerfilUserIdRoute,
 }
 
