@@ -39,7 +39,7 @@ function ReviewPage() {
         }
         setLoaded(true);
       });
-  });
+  }, [appId, me.id]);
 
   async function publish() {
     if (!loaded || saving) return;
