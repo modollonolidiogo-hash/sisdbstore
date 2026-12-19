@@ -1,6 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, Bookmark, Download, History, MessageSquare, Plus, Share2, Star } from "lucide-react";
 
 import { AppIcon } from "@/components/store/AppIcon";
@@ -38,16 +37,10 @@ function AppPage() {
   const me = useMe();
   const { isSaved } = useSavedApps();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const { data } = useSuspenseQuery(appDetailQuery(appId));
   const { app, versions, reviews, names } = data;
   const myReview = reviews.find((review) => review.created_by === me.id) ?? null;
-  const [reviewText, setReviewText] = useState("");
-  const [reviewRating, setReviewRating] = useState(5);
-  const [savingReview, setSavingReview] = useState(false);
-  useEffect(() => {
-    setReviewText(myReview?.comment ?? "");
-    setReviewRating(myReview?.rating ?? 5);
-  }, [myReview?.id, myReview?.comment, myReview?.rating]);
   if (!app) return <EmptyState message="Este app não existe mais." />;
 
   const prefs = me.preferences;
@@ -57,30 +50,6 @@ function AppPage() {
   const rating = averageOf(reviews);
   const isOwner = app.created_by === me.id;
   const saved = isSaved(app.id);
-  async function saveReview() {
-    if (savingReview) return;
-    setSavingReview(true);
-    try {
-      const { data: existing, error: lookupError } = await supabase
-        .from("reviews")
-        .select("id")
-        .eq("app_id", app.id)
-        .eq("created_by", me.id)
-        .maybeSingle();
-      if (lookupError) throw lookupError;
-      const payload = { comment: reviewText.trim(), rating: reviewRating, user_name: me.displayName };
-      const result = existing
-        ? await supabase.from("reviews").update(payload).eq("id", existing.id)
-        : await supabase.from("reviews").insert({ ...payload, app_id: app.id, created_by: me.id });
-      if (result.error) throw result.error;
-      await queryClient.invalidateQueries({ queryKey: ["apps"] });
-      toast.success(existing ? "Comentário atualizado!" : "Comentário enviado!");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Não foi possível salvar sua avaliação.");
-    } finally {
-      setSavingReview(false);
-    }
-  }
   async function shareApp() {
     const url = window.location.href;
     try {
@@ -268,12 +237,9 @@ function AppPage() {
             </div>
           </div>
         )}
-        <a
-          href={`/app/${encodeURIComponent(app.id)}/review`}
-          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
-        >
+        <Button type="button" className="w-full rounded-full" onClick={() => { void navigate({ to: `/app/${encodeURIComponent(app.id)}/review` as never }); }}>
           {myReview ? "Editar comentário" : "Escrever comentário"}
-        </a>
+        </Button>
         {!prefs.showComments ? null : reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
