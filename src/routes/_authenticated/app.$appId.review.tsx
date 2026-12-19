@@ -7,11 +7,9 @@ import { StarRating } from "@/components/store/StarRating";
 import { Button } from "@/components/ui/button";
 import { useMe } from "@/hooks/use-me";
 import { supabase } from "@/integrations/supabase/client";
-import { appDetailQuery } from "@/lib/store";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/app/$appId/review")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(appDetailQuery(params.appId)),
   component: ReviewPage,
 });
 
