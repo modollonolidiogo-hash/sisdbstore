@@ -104,6 +104,7 @@ export interface FileRoutesById {
   '/_authenticated/publicar': typeof AuthenticatedPublicarRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/app/$appId': typeof AuthenticatedAppAppIdRoute
+  '/_authenticated/app/$appId/review': typeof AuthenticatedAppAppIdReviewRoute
   '/_authenticated/perfil/$userId': typeof AuthenticatedPerfilUserIdRoute
 }
 export interface FileRouteTypes {
