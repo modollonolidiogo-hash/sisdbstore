@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
 import { StarRating } from "@/components/store/StarRating";
@@ -29,14 +29,18 @@ function ReviewPage() {
     void supabase.from("reviews").select("id, comment, rating")
       .eq("app_id", appId).eq("created_by", me.id).maybeSingle()
       .then(({ data, error }) => {
-        if (error) { toast.error(error.message); return; }
-        if (data) {
+        if (error) {
+          toast.error("Não foi possível carregar sua avaliação. Você ainda pode escrever um comentário novo.");
+        } else if (data) {
           setExistingId(data.id);
           setComment(data.comment ?? "");
           setRating(data.rating);
         }
-        setLoaded(true);
-      });
+      })
+      .catch(() => {
+        toast.error("Não foi possível consultar sua avaliação. Você ainda pode escrever um comentário novo.");
+      })
+      .finally(() => setLoaded(true));
   }, [appId, me.id]);
 
   async function publish() {
@@ -60,9 +64,9 @@ function ReviewPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6">
-      <Link to="/app/$appId" params={{ appId }} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary" aria-label="Voltar">
+      <a href={`/app/${encodeURIComponent(appId)}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary" aria-label="Voltar">
         <ArrowLeft className="h-5 w-5" />
-      </Link>
+      </a>
       <header className="space-y-1">
         <h1 className="font-heading text-2xl font-bold">{existingId ? "Editar comentário" : "Escrever comentário"}</h1>
         <p className="text-sm text-muted-foreground">Avalie o aplicativo e conte sua experiência.</p>
@@ -72,7 +76,7 @@ function ReviewPage() {
           <div className="space-y-3">
             <h2 className="text-sm font-semibold">Sua avaliação</h2>
             <div className="flex flex-wrap gap-2">
-              {Array.from({ length: 10 }, (_, i) => (i + 1) / 2).map((value) => (
+              {Array.from({ length: 5 }, (_, i) => i + 1).map((value) => (
                 <button key={value} type="button" onClick={() => setRating(value)} aria-pressed={rating === value}
                   className={`rounded-lg px-2 py-1 text-sm ${rating === value ? "bg-primary/15 text-primary ring-1 ring-primary" : "bg-secondary"}`}>
                   {value.toLocaleString("pt-BR")}
