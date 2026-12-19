@@ -268,13 +268,12 @@ function AppPage() {
             </div>
           </div>
         )}
-        <Link
-          to="/app/$appId/review"
-          params={{ appId: app.id }}
+        <a
+          href={`/app/${encodeURIComponent(app.id)}/review`}
           className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
         >
           {myReview ? "Editar comentário" : "Escrever comentário"}
-        </Link>
+        </a>
         {!prefs.showComments ? null : reviews.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border py-10 text-center">
             <MessageSquare className="h-6 w-6 text-muted-foreground" />
