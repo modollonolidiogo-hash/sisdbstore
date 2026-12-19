@@ -64,9 +64,9 @@ function ReviewPage() {
 
   return (
     <main className="mx-auto w-full max-w-2xl space-y-6">
-      <a href={`/app/${encodeURIComponent(appId)}`} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary" aria-label="Voltar">
+      <button type="button" onClick={() => void navigate({ to: `/app/${encodeURIComponent(appId)}` as never })} className="inline-flex h-10 w-10 items-center justify-center rounded-full hover:bg-secondary" aria-label="Voltar">
         <ArrowLeft className="h-5 w-5" />
-      </a>
+      </button>
       <header className="space-y-1">
         <h1 className="font-heading text-2xl font-bold">{existingId ? "Editar comentário" : "Escrever comentário"}</h1>
         <p className="text-sm text-muted-foreground">Avalie o aplicativo e conte sua experiência.</p>
